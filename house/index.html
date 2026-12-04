@@ -342,7 +342,7 @@ const SL=new THREE.Group(),S23=new THREE.Group();PF.add(SL,S23);S23.visible=fals
 sofa(SL,3.55,4.5,2.85,5.6,'w');sofa(SL,4.5,5.35,4.7,5.6,'n');B(SL,3.77,4.5,2.85,3.05,.42,.62,fab2);B(SL,5.15,5.35,4.7,5.38,.42,.62,fab2);
 sofa(S23,3.55,4.5,3.15,5.45,'w');B(S23,3.77,4.5,3.15,3.33,.42,.62,fab2);B(S23,3.77,4.5,5.27,5.45,.42,.62,fab2);
 sofa(S23,4.85,6.45,5.75,6.65,'n');B(S23,4.85,5.03,5.75,6.43,.42,.62,fab2);B(S23,6.27,6.45,5.75,6.43,.42,.62,fab2);
-B(PF,5.0,5.95,3.35,4.45,.3,.36,M(0xd9c7a8));B(PF,4.95,7.6,2.75,5.3,.003,.012,M(0xe9e3d8));
+B(PF,5.0,5.95,3.35,4.45,.3,.36,M(0xd9c7a8));
 document.getElementById('sofa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.v==='L';SL.visible=l;S23.visible=!l;
  document.querySelectorAll('#sofa button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 // 주방: 식당쪽 벽에 LG 1도어 냉장고 3대(폭 약 0.6 m씩, 기존 냉장고·전자레인지장·키큰장 철거)
