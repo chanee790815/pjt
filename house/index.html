@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .sim[data-night=true] button{background:#fff;color:#6e4224}
 .stagewrap{position:relative}
 .sim h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sim .looks button{flex:1;width:auto;min-height:34px;padding:2px 6px;background:#fff;color:#6e4224}.sim .lh{display:none}.sim .looks[hidden]{display:none}.sim[data-night=true] .lh{display:block}
+.sim .looks button{flex:1;width:auto;min-height:34px;padding:2px 6px;background:#fff;color:#6e4224}.sim .lh{display:none}.sim .looks[hidden],.sim .ctx[hidden],.sim .where[hidden]{display:none}.sim .where{font-weight:700;margin:2px 0 0;color:#6e4224}#rooms button{flex:1 1 30%}#rooms button[aria-pressed=true]{background:#6e4224;color:#fff}.sim[data-night=true] .lh{display:block}
 .sim .fold{width:auto;min-height:30px;padding:2px 10px;font-size:12px;background:#fff;color:#6e4224}
 .sim[data-folded=true] #simBody{display:none}
 @media(max-width:700px){.stagewrap .pn{position:static;margin:8px 12px 0;width:auto;display:block}.stagewrap .pn[hidden]{display:none}
@@ -85,14 +85,14 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
 </div>
 
-<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.8T(색상 미정, 밝은 오크로 표시) · 실크 도배 · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체 + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
-<div class="sim" id="sim" hidden data-night="false"><h4>거실 조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
-<button id="nightB" type="button">밤 · 거실 안에서 보기</button>
-<div class="row looks" id="looks" hidden><button type="button" data-v="ceil">천장</button><button type="button" data-v="tv">TV</button><button type="button" data-v="win">창</button><button type="button" data-v="hall">복도</button></div><small id="lookHint" class="lh">화면을 드래그하면 고개를 돌리듯 위·아래·좌우로 둘러봐요</small>
-<div class="row" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
+<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.8T(라이트 그레이 스톤 타일무늬) · 실크 도배 · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체 + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
+<div class="sim" id="sim" hidden data-night="false"><h4>조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
+<button id="nightB" type="button">밤 · 집 안 걸어보기</button><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
+<div class="row looks" id="looks" hidden><button type="button" data-v="ceil">천장</button><button type="button" data-v="tv">TV</button><button type="button" data-v="win">창</button><button type="button" data-v="hall">복도</button></div><small id="lookHint" class="lh">드래그 = 고개 돌리기 · 바닥을 클릭(탭)하면 그 자리로 걸어가요</small>
+<div class="row ctx" data-ctx="kit" hidden><label><input type="checkbox" id="k1" checked>다운라이트 4</label><label><input type="checkbox" id="k2" checked>식탁 펜던트 2</label></div><div class="row ctx" data-ctx="hall" hidden><label><input type="checkbox" id="h1" checked>복도·계단홀 다운라이트 3</label></div><div class="row ctx" data-ctx="bed" hidden><label><input type="checkbox" id="r1" checked>방등 (오스람 스마트 원형 60W)</label></div><div class="row ctx" data-ctx="other" hidden><small>이 공간은 조명 계획 없음(기존 유지)</small></div><div class="row ctx" data-ctx="lr" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
 <label>밝기 <input type="range" id="dim" min="10" max="100" step="5" value="100" style="flex:1"> <b id="dimV">100%</b></label>
 <label>색온도 <input type="range" id="ct" min="3000" max="5000" step="250" value="4000" style="flex:1"> <b id="ctV">4000K</b></label>
-<div>바닥 평균 밝기(추정) <span class="lux" id="luxV">0</span> lx</div><div class="meter"><i id="luxM"></i></div><small id="luxT">거실 권장 150~300 lx</small><br><small>다운라이트: 더쎈 75 mm(3") 24V 12W 디밍·색변환, 각도 조절형 · 광량 약 950 lm 가정</small></div></div>
+<div id="luxBox"><div>바닥 평균 밝기(추정) <span class="lux" id="luxV">0</span> lx</div><div class="meter"><i id="luxM"></i></div><small id="luxT">거실 권장 150~300 lx</small></div><small id="simNote">다운라이트: 더쎈 75 mm(3") 24V 12W 디밍·색변환, 각도 조절형 · 광량 약 950 lm 가정</small></div></div>
 </div>
 
 <div class="figs">
@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 </div></div>
 <h2>지금까지 정한 것</h2>
 <div class="notes" style="margin-bottom:28px">
-<div><h3>바닥: 장판 2.8T</h3><p>1층 거실·주방·침실 3개·드레스룸·계단홀 약 75㎡(면적표 기준 22.8평, 로스 10% 포함 발주 약 83㎡). 다락은 기존 바닥 유지. 기존 우드 바닥은 철거 후 시공, 이음매는 열융착 여부 확인.</p></div>
+<div><h3>바닥: 장판 2.8T</h3><p>무늬는 라이트 그레이 스톤(대형 포셀린 타일 느낌, 모형은 800 mm 각 줄눈으로 표시). 밝은 회색이라 실크 흰 벽·화이트 주방과 톤이 맞고 공간이 넓어 보임, 머리카락·먼지는 잘 안 보이는 편. 1층 거실·주방·침실 3개·드레스룸·계단홀 약 75㎡(면적표 기준 22.8평, 로스 10% 포함 발주 약 83㎡). 다락은 기존 바닥 유지. 기존 우드 바닥은 철거 후 시공, 이음매는 열융착 여부 확인.</p></div>
 <div><h3>벽·천장: 실크 도배</h3><p>1층과 다락 모두 시공. 기존 벽지 제거 후 초배. 거실 TV벽 폼브릭, 주방 패턴 벽지, 침실-2 오렌지 벽도 실크로 통일. 경사천장은 비계 작업, 최상층 외벽·경사천장은 곰팡이·결로 확인 후 시공.</p></div>
 <div><h3>거실 조명</h3><p>위 배치도 확정안: 박공 천장 가운데 용마루 기준 앞뒤·좌우 대칭으로 다운라이트 24V COB 12W CCT 2구 ×4(8개), 커튼박스 간접, 실링팬 132 cm를 용마루 가운데. 복도는 기존 구멍 자리에 다운라이트 2개로 교체. 바닥 평균 추정 약 220 / 290 lx(다운라이트만 / +간접).</p></div>
 <div><h3>커튼박스 간접조명</h3><p>창가 커튼박스(현재 폭 120 mm → 150~200 mm로 확장) 앞에 간접 몰딩을 두고 24V CCT 스트립 약 4.8 m(약 70W, SMPS 100W급)를 천장 쪽으로 설치. 커튼박스(2.3 m) 위 창 쪽 단차 벽(2.3→2.8 m)을 먼저 밝히고 경사천장을 따라 빛이 퍼져 밝기를 보완. 알루미늄 프로파일 + 확산 커버, SMPS는 점검 가능한 위치. 회로: ① 경사면 다운라이트 4 ② 평천장 다운라이트 2 + 팬 조명 ③ 간접 스트립(스마트).</p></div>
@@ -321,7 +321,7 @@ const DLH=[[4.75,6.2],[7.13,6.2],[9.2,6.26]],DLK=[[5.8,8.55],[5.8,9.65],[6.95,8.
 const RLAMP=[[10.43,3.74],[1.75,3.72],[9.115,8.39]];const rlM=M(0xfbfbf8,{emissive:0xfff2d8,emissiveIntensity:.55}),rrM=M(0xc9ccd0,{metalness:.6,roughness:.3});RLAMP.forEach(([x,y])=>{Cy(LIT,x,y,.25,2.23,2.284,rlM,40).castShadow=false;Cy(LIT,x,y,.256,2.272,2.3,rrM,40).castShadow=false;const d=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.2,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.013,-y);LIT.add(d)});
 const PF=new THREE.Group();LIT.add(PF);
 // 실내 천장면(실크 흰색) — 밤 시뮬레이션에서 올려다볼 때
-const CEIL=new THREE.Group();LIT.add(CEIL);CEIL.visible=false;
+const CEIL=new THREE.Group();LIT.add(CEIL);CEIL.visible=false;{const fm2=M(0xf2f0eb,{side:THREE.DoubleSide,emissive:0x2a2722}),h=2.3-.012;[[8.43,12.47,2.0,5.535],[0.1,3.44,2.0,5.5],[8.135,10.1,6.99,9.8],[4.835,8.135,6.9,10.23],[3.2,4.835,6.9,8.63]].forEach(([a,b,c,d])=>Q(CEIL,[[a,c,h],[b,c,h],[b,d,h],[a,d,h]],fm2))}
 {const cm=M(0xf2f0eb,{side:THREE.DoubleSide,emissive:0x2a2722});const e=.012;
  const X0=3.49+e,X1=8.385-e,Y0=2.0+e,Y1=5.535-e;Q(CEIL,[[X0,Y0,HS],[X1,Y0,HS],[X1,3.7675,HR-e],[X0,3.7675,HR-e]],cm);Q(CEIL,[[X0,3.7675,HR-e],[X1,3.7675,HR-e],[X1,Y1,HS],[X0,Y1,HS]],cm);Q(CEIL,[[X0,Y0,2.3-e],[X1,Y0,2.3-e],[X1,Y0,HS],[X0,Y0,HS]],cm);Q(CEIL,[[X0,Y1,2.3-e],[X1,Y1,2.3-e],[X1,Y1,HS],[X0,Y1,HS]],cm);Q(CEIL,[[X0,Y0,2.3-e],[X0,Y1,2.3-e],[X0,Y1,HS],[X0,Y0,HS]],cm);Q(CEIL,[[X1,Y0,2.3-e],[X1,Y1,2.3-e],[X1,Y1,HS],[X1,Y0,HS]],cm);Q(CEIL,[[X0,Y0,HS],[X0,Y1,HS],[X0,3.7675,HR-e],[X0,3.7675,HR-e]],cm);Q(CEIL,[[X1,Y0,HS],[X1,Y1,HS],[X1,3.7675,HR-e],[X1,3.7675,HR-e]],cm);B(CEIL,3.49,8.385,1.99,2.01,2.27,2.3,M(0xe8e4dc));B(CEIL,3.49,3.51,2.0,5.535,2.27,2.3,M(0xe8e4dc));B(CEIL,8.365,8.385,2.0,5.535,2.27,2.3,M(0xe8e4dc));
  Q(CEIL,[[3.49,5.535,2.3-e],[8.385,5.535,2.3-e],[8.385,6.9,2.3-e],[3.49,6.9,2.3-e]],cm);}
@@ -349,7 +349,7 @@ const frM=M(0xf1efea,{roughness:.18}),hdM=M(0x55585c,{roughness:.3,metalness:.6}
 B(PF,7.36,8.06,8.28,10.12,1.86,H,wht);
 // 뒷발코니: LG 워시콤보 (약 700×830×990 mm) — 기존 세탁기 자리
 B(PF,7.24,8.07,10.33,11.03,-.12,.87,M(0xd8cfbf,{roughness:.35}));B(PF,7.225,7.24,10.45,10.91,.12,.6,M(0x3a3b3e,{roughness:.2}));
-const jangT=wood(34,28,66,3),orig={dark:T.dark,light:T.light},silk=new THREE.Color(0xf4f2ee);
+const jangT=cvs(512,512,(g,w)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const L=78+rnd(-1.5,1.5);g.fillStyle=`hsl(30,6%,${L}%)`;g.fillRect(i*256,j*256,256,256);for(let n=0;n<2600;n++){g.fillStyle=`hsla(30,6%,${L+rnd(-9,7)}%,${rnd(.15,.45)})`;const r=rnd(.6,2.4);g.fillRect(i*256+rnd(0,256),j*256+rnd(0,256),r,r)}for(let n=0;n<10;n++){g.fillStyle=`hsla(30,5%,${L-6}%,.08)`;g.beginPath();g.ellipse(i*256+rnd(0,256),j*256+rnd(0,256),rnd(20,60),rnd(10,30),rnd(0,3),0,7);g.fill()}}g.fillStyle='rgba(120,112,104,.55)';for(const v of[0,256]){g.fillRect(v,0,1.6,w);g.fillRect(0,v,w,1.6)}}),orig={dark:T.dark,light:T.light},silk=new THREE.Color(0xf4f2ee);
 const keep={br:[br.map,br.color.clone()],or:orM.color.clone(),be:beM.color.clone(),mo:mosM.map};
 function setPlan(on){fm.dark.map=on?jangT:orig.dark;fm.light.map=on?jangT:orig.light;
  br.map=on?null:keep.br[0];kLo.color.set(on?0xf3f2ee:0x8a6240);kTop.color.set(on?0xe4e0d8:0x1f2422);cur.forEach(m=>m.visible=!on);['sofa','sofaL'].forEach(i=>document.getElementById(i).hidden=!on);br.color.copy(on?silk:keep.br[1]);orM.color.copy(on?silk:keep.or);beM.color.copy(on?silk:keep.be);mosM.map=on?null:keep.mo;
@@ -362,25 +362,50 @@ const simEl=document.getElementById('sim'),q=id=>document.getElementById(id);
 const ceil=GH;
 const mk=(x,y,h,kind)=>{let L;if(kind==='spot'){L=new THREE.SpotLight(0xffffff,0,9,Math.PI/3.2,.7,1.6);L.target.position.set(x,0,-y);LIT.add(L.target)}else L=new THREE.PointLight(0xffffff,0,kind==='strip'?4.5:8,1.6);L.position.set(x,h,-y);LIT.add(L);return L};
 const sp=a=>a.map(([x,y])=>mk(x,y,ceil(x,y)-.08,'spot')),g1=sp(DL1),g3=sp(DL3),fanL=mk(fc.x,fc.y,2.55,'pt'),g4=[new THREE.AmbientLight(0xffffff,0)];LIT.add(g4[0]);
+const gH=sp(DLH),gK=sp(DLK),gP=[[7.2,7.2],[7.2,7.75]].map(([x,y])=>{const L=new THREE.PointLight(0xffd8a0,0,3.5,1.6);L.position.set(x,1.45,-y);LIT.add(L);return L}),gR=RLAMP.map(([x,y])=>{const L=new THREE.PointLight(0xffffff,0,7,1.5);L.position.set(x,2.1,-y);LIT.add(L);return L});
+// 방별 시점·조명 정보 (평면 좌표 x,y · 시선 방향)
+const SP={lr:{n:'거실',e:[4.45,4.4],l:[8.3,3.77],A:16.5,rg:[150,300],w:'거실'},kit:{n:'주방',e:[5.95,7.1],l:[6.3,10.2],A:10,rg:[200,300],w:'주방'},hall:{n:'복도',e:[9.2,6.3],l:[4.0,6.3],A:9.2,rg:[75,150],w:'복도'},b1:{n:'안방',e:[11.9,5.0],l:[9.0,2.6],A:13.56,rg:[100,200],w:'침실',lamp:0},b2:{n:'침실-2',e:[2.9,5.0],l:[0.6,2.6],A:11.34,rg:[100,200],w:'침실',lamp:1},b3:{n:'침실-3',e:[9.65,7.45],l:[8.6,9.5],A:8.0,rg:[100,200],w:'침실',lamp:2}};
+let ctx='lr',where='거실';
 let night=false,saved=null;
 function ctCol(k){const c=new THREE.Color(),w=new THREE.Color(0xffc98e),m=new THREE.Color(0xffeedd),c5=new THREE.Color(0xf2f4ff);return k<=4000?c.copy(w).lerp(m,(k-3000)/1000):c.copy(m).lerp(c5,(k-4000)/1000)}
-function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCol(ct),on=[1,0,3,4,5].map(i=>i?q('c'+i).checked:false);
+function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCol(ct),on=[1,0,3,4,5].map(i=>i?q('c'+i).checked:false),ck=i=>q(i).checked;
  q('dimV').textContent=Math.round(d*100)+'%';q('ctV').textContent=ct+'K';
- const A=16.5,MF=.8;let lm=0;if(on[0])lm+=4*LM*.6;if(on[2])lm+=4*LM*.6;lm*=d;if(on[3])lm+=4800*.3*d;if(on[4])lm+=2000*.5;const lx=Math.round(lm*MF/A);
- q('luxV').textContent=lx;q('luxM').style.width=Math.min(100,lx/300*100)+'%';q('luxT').textContent=lx<100?'어두움 · 거실 권장 150~300 lx':lx<150?'약간 어두움 · 권장 150~300 lx':lx<=300?'적정 · 권장 150~300 lx':'밝음 · 디밍으로 낮춰 쓰기';
+ const MF=.8,sp_=SP[ctx]||null;let lm=0;
+ if(ctx==='lr'){if(on[0])lm+=4*LM*.6;if(on[2])lm+=4*LM*.6;lm*=d;if(on[3])lm+=4800*.3*d;if(on[4])lm+=2000*.5}
+ else if(ctx==='kit'){if(ck('k1'))lm+=4*LM*.6*d;if(ck('k2'))lm+=2*400*.5}
+ else if(ctx==='hall'){if(ck('h1'))lm+=3*LM*.5*d}
+ else if(sp_&&sp_.lamp!=null){if(ck('r1'))lm+=5500*.5*d}
+ q('luxBox').hidden=!sp_;q('simNote').textContent=ctx==='lr'?'다운라이트: 더쎈 75 mm(3") 24V 12W 디밍·색변환, 각도 조절형 · 광량 약 950 lm 가정':sp_&&sp_.lamp!=null?'방등: 오스람(LEDVANCE) 스마트 원형 60W · 광량 약 5,500 lm 가정':ctx==='kit'?'주방: 3" 다운라이트 4(950 lm 가정) + 기존 식탁 펜던트 2':ctx==='hall'?'복도: 3" 다운라이트 3(기존 구멍 2 + 계단홀 1)':'';
+ if(sp_){const lx=Math.round(lm*MF/sp_.A),[lo,hi]=sp_.rg,t=sp_.w+' 권장 '+lo+'~'+hi+' lx';q('luxV').textContent=lx;q('luxM').style.width=Math.min(100,lx/hi*100)+'%';q('luxT').textContent=(lx<lo*.67?'어두움 · ':lx<lo?'약간 어두움 · ':lx<=hi?'적정 · ':'밝음 · 디밍으로 낮춰 쓰기 · ')+t}
  const k=night?1:0,I=k*LM/700*1.1*d;[[g1,0],[g3,2]].forEach(([g,i])=>g.forEach(L=>{L.color.copy(col);L.intensity=on[i]?I:0}));
- g4.forEach(L=>{L.color.copy(col);L.intensity=on[3]?k*.22*d:0});fanL.color.set(0xffe6c4);fanL.intensity=on[4]?k*.9:0}
-function setNight(on){night=on;simEl.dataset.night=on;q('nightB').textContent=on?'낮 · 조감도로 돌아가기':'밤 · 거실 안에서 보기';
+ g4.forEach(L=>{L.color.copy(col);L.intensity=on[3]?k*.22*d:0});fanL.color.set(0xffe6c4);fanL.intensity=on[4]?k*.9:0;
+ gK.forEach(L=>{L.color.copy(col);L.intensity=ck('k1')?I:0});gP.forEach(L=>{L.intensity=ck('k2')?k*.9:0});gH.forEach(L=>{L.color.copy(col);L.intensity=ck('h1')?I:0});
+ gR.forEach(L=>{L.color.copy(col);L.intensity=ck('r1')?k*2.4*d:0})}
+function setNight(on){night=on;simEl.dataset.night=on;q('nightB').textContent=on?'낮 · 조감도로 돌아가기':'밤 · 집 안 걸어보기';
  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;stage.style.background=on?'#15161a':'';
  if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
-  Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});look('tv')}
+  Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
  else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
- q('looks').hidden=!on;CEIL.visible=on;
+ q('looks').hidden=!on||ctx!=='lr';q('rooms').hidden=!on;q('where').hidden=!on;CEIL.visible=on;if(!on)setCtx('lr','거실');
  simCalc()}
 const EYE=[4.45,1.35,-4.4],LOOK={tv:[8.3,1.5,-3.77],ceil:[6.4,3.3,-3.77],win:[6.2,1.4,-1.0],hall:[6.2,1.5,-6.6],sofa:[3.5,1.0,-3.9]};
 function look(k){const e=new THREE.Vector3(...EYE),d=new THREE.Vector3(...LOOK[k]).sub(e).normalize().multiplyScalar(.25);anim={p:LOW.localToWorld(e.clone()),t:LOW.localToWorld(e.clone().add(d))}}
+// 집 안 걷기: 방 버튼 이동 + 바닥 클릭 이동, 위치에 따라 조명 패널 전환
+function setCtx(c,name){ctx=c;where=name;document.querySelectorAll('.sim .ctx').forEach(el=>el.hidden=el.dataset.ctx!==(c==='b1'||c==='b2'||c==='b3'?'bed':SP[c]?c:'other'));
+ q('looks').hidden=!night||c!=='lr';q('where').textContent='지금 위치: '+name;document.querySelectorAll('#rooms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===c));simCalc()}
+function ctxAt(x,y){if(x>=3.49&&x<=8.385&&y>=2.0&&y<5.535)return['lr','거실'];if((x>=3.49&&x<=8.385&&y>=5.535&&y<=6.9)||(x>8.385&&x<=10.0&&y>=5.535&&y<=6.99))return['hall','복도'];
+ for(const o of ROOMS){if(o.g!=='L')continue;const[a,b,c,d]=o.r;if(x>=a&&x<=b&&y>=c&&y<=d){const m={'주방/식당':'kit','침실-1':'b1','침실-2':'b2','침실-3':'b3'}[o.n];return[m||'other',o.n==='침실-1'?'안방':o.n]}}return['other','이동 중']}
+function walkTo(x,y,dir){const e=new THREE.Vector3(x,1.4,-y),p=LOW.localToWorld(e.clone());let dv;if(dir){dv=LOW.localToWorld(new THREE.Vector3(dir[0],1.3,-dir[1])).sub(p).normalize()}else dv=controls.target.clone().sub(camera.position).normalize();anim={p,t:p.clone().add(dv.multiplyScalar(.25))};const[c,n]=ctxAt(x,y);setCtx(c,n)}
+function goRoom(r){const o=SP[r];walkTo(o.e[0],o.e[1],o.l)}
+q('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)goRoom(b.dataset.r)});
+{const rc=new THREE.Raycaster(),nd=new THREE.Vector2();let st=null;const el=renderer.domElement;
+ el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,t:performance.now()}});
+ el.addEventListener('pointerup',e=>{if(!night||!st)return;const mv=Math.hypot(e.clientX-st.x,e.clientY-st.y),dt=performance.now()-st.t;st=null;if(mv>6||dt>500)return;
+  const r=el.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(nd,camera);
+  const hits=rc.intersectObjects(LOW.children,true).filter(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.5));if(!hits.length)return;
+  const lp=LOW.worldToLocal(hits[0].point.clone());const x=lp.x,y=-lp.z;if(lp.y>.08||x<.2||x>12.4||y<.3||y>11.6)return;walkTo(x,y,null)})}
 function simShow(on){simEl.hidden=!on;if(!on&&night)setNight(false);simCalc()}
-q('nightB').addEventListener('click',()=>setNight(!night));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
+q('nightB').addEventListener('click',()=>setNight(!night));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
 if(location.hash==='#plan')setPlan(true);
 
 // ---------- 이름표 ----------
