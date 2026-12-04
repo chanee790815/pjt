@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리집 복층 34평 리모델링 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 현장 기록 — 과장 없이, 치수와 사실 위주
+   IDEA: 설계사무소의 흰 건축 모형(분해 아이소메트릭) — 단면은 진회색 포셰
+   PICTURE: 1층과 다락을 띄워 놓은 3D 모형이 첫 화면의 대부분
+   COLOUR and TYPE: 흰 바탕, 먹색 글자, 집 바닥의 진갈색 원목을 유일한 강조색 / Noto Sans KR
+   LAYOUT: 제목 한 줄 → 조작 막대 → 큰 모형 → 수치 → 공간별 카드 → 판단 메모 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ecebe8);--mute:light-dark(#5f646b,#a2a7ad);--line:light-dark(#e4e2de,#2b2e33);--wood:light-dark(#6e4224,#d6a06a);--stage:light-dark(#eceae5,#1c1f22);--card:light-dark(#f7f6f3,#181b1e);--chip:light-dark(#ffffff,#24282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px max(5vw,16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--chip)}
+.seg button,.tg{font:500 14px "Noto Sans KR",sans-serif;color:var(--ink);background:transparent;border:0;min-height:40px;padding:0 13px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--wood);color:#fff}
+.tg{border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+.tg[aria-pressed=true]{border-color:var(--wood);box-shadow:inset 0 0 0 1px var(--wood)}
+button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.lbl{font-size:13px;color:var(--mute)}
+.stage{position:relative;height:min(76vh,780px);min-height:440px;background:radial-gradient(120% 90% at 50% 30%,light-dark(#fbfaf8,#24282c),var(--stage))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;background:rgba(255,255,255,.93);color:#17191c;border-radius:6px;padding:3px 8px;font-size:12.5px;line-height:1.25;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);will-change:transform}
+.lab b{font-weight:700}.lab span{display:block;font-size:11px;color:#62666c}
+.lab.dir{background:#17191c;color:#fff}.lab.on{background:#6e4224;color:#fff}.lab.on span{color:#f1dcc8}
+.sim{position:absolute;left:12px;bottom:12px;z-index:3;width:min(300px,calc(100% - 24px));background:rgba(255,255,255,.94);color:#222;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.sim h4{margin:0 0 6px;font-size:14px}.sim label{display:flex;gap:6px;align-items:center;min-height:28px}.sim select{font:inherit;padding:3px 4px;border-radius:6px;border:1px solid #ccc;max-width:100%}
+.sim .row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.sim .lux{font-size:22px;font-weight:700}.sim .meter{height:8px;border-radius:4px;background:#e6e2da;overflow:hidden;margin:4px 0 2px}.sim .meter i{display:block;height:100%;background:#c48a3a}
+.sim small{color:#666}.sim button{font:inherit;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid #6e4224;background:#6e4224;color:#fff;cursor:pointer;width:100%;min-height:36px}
+.sim[data-night=true] button{background:#fff;color:#6e4224}
+.stagewrap{position:relative}
+.sim h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sim .looks button{flex:1;width:auto;min-height:34px;padding:2px 6px;background:#fff;color:#6e4224}.sim .lh{display:none}.sim .looks[hidden]{display:none}.sim[data-night=true] .lh{display:block}
+.sim .fold{width:auto;min-height:30px;padding:2px 10px;font-size:12px;background:#fff;color:#6e4224}
+.sim[data-folded=true] #simBody{display:none}
+@media(max-width:700px){.stagewrap .pn{position:static;margin:8px 12px 0;width:auto;display:block}.stagewrap .pn[hidden]{display:none}
+.stagewrap .sim{position:static;width:auto;margin:8px 12px 12px;box-shadow:none}.stagewrap .sim[hidden]{display:none}.stage{height:62vh;min-height:360px}}
+.pn{position:absolute;left:12px;top:10px;margin-right:12px;font-size:13px;background:#6e4224;color:#fff;padding:5px 10px;border-radius:8px;z-index:2}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 9px;border-radius:8px}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line)}
+.fig1{padding:16px max(2vw,14px);border-right:1px solid var(--line)}.fig1:last-child{border-right:0}
+.fig1 b{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.1;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:var(--wood)}
+.card h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .dim{font-size:13px;color:var(--mute);white-space:nowrap}
+.card p{margin:6px 0 0;font-size:14.5px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;margin-top:8px;border:1px solid var(--line);color:var(--mute)}
+.tag.y{border-color:var(--wood);color:var(--wood)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;max-width:1240px}
+.notes div{border-top:2px solid var(--ink);padding-top:10px}
+.notes h3{margin:0 0 4px;font-size:16px}.notes p{margin:0;font-size:15px;color:var(--mute)}
+.sub{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:700px){.lightplan{grid-template-columns:1fr!important}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig1:nth-child(2){border-right:0}.fig1:nth-child(-n+2){border-bottom:1px solid var(--line)}.notes{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:380px}.hint{display:none}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>우리집 복층 34평, 지금 모습</h1>
+<p class="lede">복층 34평형 — 1층(거실·주방·침실 3·욕실 2)과 다락·테라스. 도면 치수와 현장 사진 20장으로 만든 현재 상태 모형입니다. 공간별 인테리어 안은 이 모형 위에 하나씩 얹어 비교할 수 있게 이어서 작업합니다.</p>
+</div></header>
+
+<div class="bar" role="toolbar" aria-label="모형 보기 설정">
+<span class="lbl">안</span>
+<div class="seg" id="plan"><button data-v="now" aria-pressed="true">현재</button><button data-v="plan" aria-pressed="false">계획안</button></div>
+<span class="lbl" id="sofaL" hidden>소파</span>
+<div class="seg" id="sofa" hidden><button data-v="L" aria-pressed="true">ㄴ자 6인</button><button data-v="23" aria-pressed="false">2인+3인</button></div>
+<span class="lbl">보기</span>
+<div class="seg" id="mode"><button data-v="explode" aria-pressed="true">층 분리</button><button data-v="whole" aria-pressed="false">합쳐서</button><button data-v="lower" aria-pressed="false">1층</button><button data-v="upper" aria-pressed="false">다락·테라스</button></div>
+<span class="lbl">시점</span>
+<div class="seg" id="cam"><button data-v="aerial">조감</button><button data-v="front">남측 정면</button><button data-v="top">평면</button></div>
+<button class="tg" id="roofT" aria-pressed="false">지붕</button>
+<button class="tg" id="labT" aria-pressed="true">이름표</button>
+<button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
+</div>
+
+<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.8T(색상 미정, 밝은 오크로 표시) · 실크 도배 · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체 + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
+<div class="sim" id="sim" hidden data-night="false"><h4>거실 조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
+<button id="nightB" type="button">밤 · 거실 안에서 보기</button>
+<div class="row looks" id="looks" hidden><button type="button" data-v="ceil">천장</button><button type="button" data-v="tv">TV</button><button type="button" data-v="win">창</button><button type="button" data-v="hall">복도</button></div><small id="lookHint" class="lh">화면을 드래그하면 고개를 돌리듯 위·아래·좌우로 둘러봐요</small>
+<div class="row" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
+<label>밝기 <input type="range" id="dim" min="10" max="100" step="5" value="100" style="flex:1"> <b id="dimV">100%</b></label>
+<label>색온도 <input type="range" id="ct" min="3000" max="5000" step="250" value="4000" style="flex:1"> <b id="ctV">4000K</b></label>
+<div>바닥 평균 밝기(추정) <span class="lux" id="luxV">0</span> lx</div><div class="meter"><i id="luxM"></i></div><small id="luxT">거실 권장 150~300 lx</small><br><small>다운라이트: 더쎈 75 mm(3") 24V 12W 디밍·색변환, 각도 조절형 · 광량 약 950 lm 가정</small></div></div>
+</div>
+
+<div class="figs">
+<div class="fig1"><b>12.6 × 8.4 m</b><span>1층 실내 (발코니 제외, 도면 기준)</span></div>
+<div class="fig1"><b>5.0 × 4.8 m</b><span>거실 · 박공 천장 단차 2.3→2.8, 용마루 약 3.5 m</span></div>
+<div class="fig1"><b>6.1 × 4.8 m</b><span>다락 · 실내 높이는 실측 필요</span></div>
+<div class="fig1"><b>4.0 × 5.2 m</b><span>테라스 · 유리 전실 포함</span></div>
+</div>
+
+<section class="band"><div class="wrap">
+<h2>공간별 현재 상태</h2>
+<div class="cards" id="cards"></div>
+<p class="sub">카드를 누르면 모형에서 그 공간으로 이동합니다. 가구 위치는 사진을 보고 추정한 것입니다.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>거실 조명 배치도 (확정안)</h2>
+<p style="margin:-6px 0 14px;color:var(--mute);font-size:14px">박공(삼각형) 천장: 네 벽 위 2.3 m에서 약 0.5 m 세워진 단차(갈색 테두리)를 올라간 뒤, 창 쪽·복도 쪽 두 면만 2.8 m → 용마루(점선, 약 3.5 m)로 경사. TV벽·소파벽 위는 단차 위에 세워진 삼각형 벽. 단차·용마루 높이는 현장 실측 필요.</p>
+<div class="lightplan" style="display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:32px">
+<svg viewBox="0 0 622 532" role="img" aria-label="거실 조명 배치도" style="width:100%;max-width:640px;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px"><style>.t1{font:600 13px Noto Sans KR,sans-serif}.t2{font:12px Noto Sans KR,sans-serif;fill:#444}.t3{font:700 14px sans-serif}</style><rect x="70" y="40" width="392" height="109" fill="#eceae4"/><rect x="70" y="149" width="392" height="283" fill="#f8f3ea"/><rect x="70" y="40" width="392" height="392" fill="none" stroke="#333" stroke-width="3"/><line x1="70" y1="149" x2="462" y2="149" stroke="#999" stroke-dasharray="6 5"/><rect x="74" y="153" width="384" height="275" fill="none" stroke="#8a6d4a" stroke-width="5" opacity=".35"/><line x1="74" y1="290" x2="458" y2="290" stroke="#8a6d4a" stroke-width="2" stroke-dasharray="8 4"/><text x="266" y="267" text-anchor="middle" class="t2" fill="#8a6d4a">용마루 약 3.5 m</text><text x="266" y="190" text-anchor="middle" class="t2" fill="#8a6d4a">↑ 복도 쪽 경사</text><text x="266" y="396" text-anchor="middle" class="t2" fill="#8a6d4a">↓ 창 쪽 경사</text><text x="266" y="168" text-anchor="middle" class="t2" fill="#8a6d4a">네 벽 위 단차 2.3 → 2.8 m</text><text x="266" y="58" text-anchor="middle" class="t2">복도 쪽 평천장 2.3 m (다락 밑)</text><circle cx="361" cy="96" r="8" fill="#fff" stroke="#3b6fb6" stroke-width="3"/><circle cx="170" cy="96" r="8" fill="#fff" stroke="#3b6fb6" stroke-width="3"/><text x="266" y="101" text-anchor="middle" class="t2" fill="#777">다운라이트 교체 (기존 구멍 2개)</text><rect x="72" y="228" width="7" height="125" fill="#222"/><text x="84" y="324" class="t2">TV 70"</text><rect x="381" y="144" width="76" height="220" fill="none" stroke="#a99" stroke-dasharray="4 4"/><text x="417" y="328" text-anchor="middle" class="t2">소파</text><line x1="77" y1="422" x2="455" y2="422" stroke="#e0a030" stroke-width="6" stroke-linecap="round"/><text x="266" y="410" text-anchor="middle" class="t1" fill="#b5761a">③ 커튼박스 간접 (천장 쪽 업라이트)</text><text x="266" y="452" text-anchor="middle" class="t2">창 (남 · 발코니)</text><circle cx="266" cy="290" r="53" fill="none" stroke="#777" stroke-dasharray="3 4"/><circle cx="266" cy="290" r="9" fill="#555"/><text x="266" y="356" text-anchor="middle" class="t2">실링팬 132 cm</text><rect x="339" y="354" width="44" height="24" rx="12" fill="#fff" stroke="#c0392b" stroke-width="3"/><circle cx="369" cy="366" r="6" fill="#c0392b"/><circle cx="353" cy="366" r="6" fill="#c0392b"/><rect x="148" y="354" width="44" height="24" rx="12" fill="#fff" stroke="#c0392b" stroke-width="3"/><circle cx="178" cy="366" r="6" fill="#c0392b"/><circle cx="162" cy="366" r="6" fill="#c0392b"/><text x="82" y="371" class="t3" fill="#c0392b">①</text><rect x="339" y="202" width="44" height="24" rx="12" fill="#fff" stroke="#2a9d5c" stroke-width="3"/><circle cx="369" cy="214" r="6" fill="#2a9d5c"/><circle cx="353" cy="214" r="6" fill="#2a9d5c"/><rect x="148" y="202" width="44" height="24" rx="12" fill="#fff" stroke="#2a9d5c" stroke-width="3"/><circle cx="178" cy="214" r="6" fill="#2a9d5c"/><circle cx="162" cy="214" r="6" fill="#2a9d5c"/><text x="82" y="219" class="t3" fill="#2a9d5c">②</text><line x1="170" y1="432" x2="170" y2="466" stroke="#bbb" stroke-dasharray="2 3"/><text x="170" y="480" text-anchor="middle" class="t2">1,255</text><line x1="266" y1="432" x2="266" y2="466" stroke="#bbb" stroke-dasharray="2 3"/><text x="266" y="480" text-anchor="middle" class="t2">2,445</text><line x1="361" y1="432" x2="361" y2="466" stroke="#bbb" stroke-dasharray="2 3"/><text x="361" y="480" text-anchor="middle" class="t2">3,635</text><text x="70" y="504.0" class="t2">↑ TV벽에서(mm) · 2구 간격 200 mm · 좌우 대칭</text><line x1="462" y1="366" x2="484" y2="366" stroke="#bbb" stroke-dasharray="2 3"/><text x="488" y="370" class="t2">820</text><line x1="462" y1="290" x2="484" y2="290" stroke="#bbb" stroke-dasharray="2 3"/><text x="488" y="294" class="t2">1,770 용마루</text><line x1="462" y1="214" x2="484" y2="214" stroke="#bbb" stroke-dasharray="2 3"/><text x="488" y="218" class="t2">2,720</text><line x1="462" y1="149" x2="484" y2="149" stroke="#bbb" stroke-dasharray="2 3"/><text x="488" y="153" class="t2">3,535</text><text x="488" y="436" class="t2">0 창 벽</text><text x="474" y="26" class="t2">창 벽에서(mm)</text></svg>
+<div class="notes" style="grid-template-columns:1fr;margin:0">
+<div><h3>다운라이트 8개 · 2구 4세트 · 박공 천장 기준 대칭</h3><p>천장은 네 벽 위 2.3 m에서 약 500 mm 세워진 단차가 있고, 그 위로 창 쪽·복도 쪽 두 면만 약 22°로 올라가는 박공(삼각형) 천장. TV벽·소파벽 위는 단차 위에 선 삼각형 벽. 가운데 용마루(창 벽에서 약 1,770 mm, 높이 약 3.5 m)를 기준으로 앞뒤 같은 거리(약 950 mm)씩, 좌우도 거실 가운데 기준 대칭. 4세트 모두 창·복도 쪽 경사면 위, 단차 모서리와 삼각형 벽에서 60 cm 이상 떨어짐. <b style="color:#c0392b">① 창 쪽 경사 2구 ×2</b>: 창 벽에서 820 mm. <b style="color:#2a9d5c">② 복도 쪽 경사 2구 ×2</b>: 창 벽에서 2,720 mm. 둘 다 천장 높이 약 3.1 m라 우마(작업 발판)로 시공. 좌우는 TV벽에서 1,255 / 3,635 mm(2구 중심, 가운데에서 ±1,190 mm). 기존 MR16 구멍이 ① 자리 근처면 2구의 한쪽으로 재사용. 경사면(약 22°)이라 둘 다 각도 조절형: 제품은 더쎈 75 mm(3") 24V 12W 디밍·색변환(타공 약 75 mm), 등 머리를 22° 정도 돌려 바닥을 곧게 비춤.</p></div>
+<div><h3>복도 쪽 · ③ 커튼박스 간접</h3><p>복도 쪽 평천장(다락 밑)은 기존 구멍 2곳을 새 다운라이트로 교체(벽 스위치 별도 회로). 드라이버 3개 = ① 창 쪽 4 · ② 복도 쪽 4 · ③ 간접. 바닥 평균 추정(거실 경사천장 구간 약 17㎡): 다운라이트만 약 220 lx, 간접 포함 약 290 lx로 충분해서 평소 60~70% 디밍. 간접은 비용이 부담되면 전원선과 몰딩만 먼저.</p></div>
+<div><h3>실링팬 132 cm</h3><p>용마루 한가운데(창 벽에서 1,770 mm, 폭 가운데). 용마루 약 3.5 m라 연장봉 약 60~70 cm로 날개 높이 약 2.7 m. 다운라이트 2구 중심과 팬 중심 거리 약 1.5 m라 날개 그림자 깜빡임 없음. 용마루 아래 보강 후 슬래브 앵커 고정.</p></div>
+<div><h3>시공 메모</h3><p>2구는 3" 원형 2개를 200 mm 간격으로. SMPS(150W 1개, 간접까지 물리면 200W)와 드라이버 3개는 복도 쪽 평천장 안에 모으고 점검구 1개. 치수는 도면 안목 기준이라 현장에서 용마루 위치를 먼저 확인하고 먹줄로 대칭 확인.</p></div>
+</div></div>
+<h2>지금까지 정한 것</h2>
+<div class="notes" style="margin-bottom:28px">
+<div><h3>바닥: 장판 2.8T</h3><p>1층 거실·주방·침실 3개·드레스룸·계단홀 약 75㎡(면적표 기준 22.8평, 로스 10% 포함 발주 약 83㎡). 다락은 기존 바닥 유지. 기존 우드 바닥은 철거 후 시공, 이음매는 열융착 여부 확인.</p></div>
+<div><h3>벽·천장: 실크 도배</h3><p>1층과 다락 모두 시공. 기존 벽지 제거 후 초배. 거실 TV벽 폼브릭, 주방 패턴 벽지, 침실-2 오렌지 벽도 실크로 통일. 경사천장은 비계 작업, 최상층 외벽·경사천장은 곰팡이·결로 확인 후 시공.</p></div>
+<div><h3>거실 조명</h3><p>위 배치도 확정안: 박공 천장 가운데 용마루 기준 앞뒤·좌우 대칭으로 다운라이트 24V COB 12W CCT 2구 ×4(8개), 커튼박스 간접, 실링팬 132 cm를 용마루 가운데. 복도는 기존 구멍 자리에 다운라이트 2개로 교체. 바닥 평균 추정 약 220 / 290 lx(다운라이트만 / +간접).</p></div>
+<div><h3>커튼박스 간접조명</h3><p>창가 커튼박스(현재 폭 120 mm → 150~200 mm로 확장) 앞에 간접 몰딩을 두고 24V CCT 스트립 약 4.8 m(약 70W, SMPS 100W급)를 천장 쪽으로 설치. 커튼박스(2.3 m) 위 창 쪽 단차 벽(2.3→2.8 m)을 먼저 밝히고 경사천장을 따라 빛이 퍼져 밝기를 보완. 알루미늄 프로파일 + 확산 커버, SMPS는 점검 가능한 위치. 회로: ① 경사면 다운라이트 4 ② 평천장 다운라이트 2 + 팬 조명 ③ 간접 스트립(스마트).</p></div>
+<div><h3>방·복도·주방 조명</h3><p><b>방등</b>: 오스람(LEDVANCE) 스마트 LED 방등 원형 60W(Ø500 × 70 mm, 리모컨·앱, 색온도·밝기 조절)를 침실-1(안방)·침실-2·침실-3 가운데에 1개씩, 총 3개. 기존 방등 자리 배선 그대로 사용, 천장 2.3 m라 사다리로 교체 가능. 침실-3(폭 약 1.9 m)도 Ø500이면 무리 없음. <b>주방</b>: 식탁 펜던트 2개는 유지. 나머지 주방등은 3" 다운라이트 4개(싱크대 앞·냉장고 앞 2열 × 2)로 교체, 조리대 위에 그림자 안 생기게 상판 앞선 쪽에 배치. <b>복도</b>: 거실 복도 쪽 기존 구멍 2개 + 계단홀 1개, 총 3개 다운라이트. 주방·복도는 벽 스위치로 켜는 일반 회로라, 거실과 같은 더쎈 3" 모양으로 맞추되 SMPS가 필요 없는 220V 일체형(색온도 선택형)을 쓰면 배선이 간단하고 비용도 줄어듦. 기존 타공이 75 mm가 아니면 커버 링이나 타공 확장 필요.</p></div><div><h3>스마트 조명(검토)</h3><p>Matter 스트립 드라이버(24V CCT) 후보: 라인·간접 LED 스트립용이며 24V SMPS 별도 필요. 220V 다운라이트·실링팬은 이 드라이버로 제어되지 않으므로 스마트 스위치나 팬 전용 리모컨으로 따로 묶어야 함.</p></div>
+<div><h3>거실 가구·TV</h3><p>TV는 벽걸이 70"(약 1,560 × 890 mm), TV벽 위 삼각형 벽 꼭짓점 가운데에 맞춤. 폼브릭 철거 후 벽 안에 매립 배관(전원·HDMI)을 미리 넣고 콘크리트 벽에 앵커. 소파는 ㄴ자 6인 또는 2인+3인 두 안을 버튼으로 비교. TV까지 거리 약 3.8 m(70"에 적당).</p></div>
+<div><h3>주방·세탁</h3><p>싱크대 교체(모형은 화이트 하부장 + 밝은 상판으로 표시). 맞은편 식당쪽 벽의 전자레인지장·키큰장·기존 냉장고는 철거하고 LG 컨버터블 키친핏 3대 세트(글라스 화이트, 페어키트 포함, 합계 1,029 L · 약 400만 원) — 나란히 놓을 벽 폭·높이 실측 필요. 뒷발코니 통돌이 자리에 LG 워시콤보(약 700×830×990 mm, 문 열면 깊이 약 1.41 m).</p></div>
+<div><h3>공정 순서</h3><p>철거(바닥·폼브릭·주방 장) → 설비(싱크·세탁 배관) → 전기(팬 보강·배선·타공) → 문틀 필름 → 도배 → 장판 → 싱크대·조명 기구 → 가전 설치.</p></div>
+</div>
+<h2>모형을 만들며 판단한 것</h2>
+<div class="notes">
+<div><h3>실제 세대는 도면의 좌우 반전형으로 보입니다</h3><p>사진에서 TV벽 오른쪽 뒤에 계단이 있고, 다락에서 계단 쪽에 서서 보면 왼쪽(북측)이 경사천장입니다. 받은 도면을 그대로 두면 둘 다 반대가 됩니다. 그래서 기본은 반전 상태이고, ‘사진 기준 방향’을 끄면 도면 그대로 볼 수 있습니다. 현장에서 한 번 확인 부탁드립니다.</p></div>
+<div><h3>치수는 사진 속 도면에서 읽은 근사치</h3><p>방 크기·벽 위치는 ±10 cm 정도 오차를 가정했습니다. 인테리어 견적 전에는 실측이 필요합니다.</p></div>
+<div><h3>높이</h3><p>1층 천장 2.3 m(도면 CH 2300), 다락 바닥 +2.6 m. 거실은 다락 평면도에서 "거실 천정"으로 따로 구획된 남쪽 약 4.9 × 3.5 m가 박공(삼각형) 천장: 네 벽 위 2.3 m(몰딩)에서 약 0.5 m 세워진 단차를 올라간 뒤, 창 쪽·복도 쪽 두 면만 2.8 m에서 가운데 용마루(창 벽에서 약 1.77 m) 약 3.5 m로 경사(약 22°, 단면도 기울기 기준). TV벽·소파벽 위는 단차 위에 세워진 삼각형 벽(사진·참고 이미지 기준). 단차 높이는 1 m 이내, 용마루 높이와 함께 실측 필요. 도면의 X자는 천장 구획 표시. 복도 쪽 약 1.4 m 띠는 다락 밑 2.3 m 평천장. 다락 실내 높이는 실측 필요.</p></div>
+<div><h3>두 번째 도면(실별면적표)으로 치수 재정리</h3><p>주방 안목 3,210 × 3,280(면적표 9.99㎡), 현관 폭 1,550, 욕실-1 1.6 × 2.11 m, 욕실-2 폭 1,410, 침실-1 안목 3,900, 침실-2 안목 3,300으로 맞췄습니다. 침실-3만 도면 치수(1,865 × 2,700 ≈ 5.0㎡)와 면적표(8.00㎡)가 달라 현장 실측이 필요합니다.</p></div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const ROOMS=[
+{n:'거실',g:'L',r:[3.49,8.385,2.0,6.9],a:30.14,ph:1,t:'박공(삼각형) 천장 약 4.9 × 3.5 m(네 벽 위 2.3 m에서 약 0.5 m 단차 → 창 쪽·복도 쪽 경사 2.8 m → 가운데 용마루 약 3.5 m, TV벽·소파벽 위는 삼각형 벽), 복도 쪽 1.4 m는 다락 밑 2.3 m 평천장 · 진갈색 우드 바닥 · TV벽 하부 흰 폼브릭, 상부 베이지 벽지 · 원목 벤치소파 · 스탠드 에어컨 · 샹들리에 (면적표 값은 현관 앞 복도 포함)'},
+{n:'주방/식당',g:'L',r:[4.88,8.09,6.9,10.18],a:9.99,ph:1,t:'안목 3.21 × 3.28 m 일자형 · 검정 화강석 상판 + 원목 하부장 + 흰 유광·간유리 상부장 · 맞은편 패턴 벽지 벽에 조각 원목 식탁, 전자레인지장, 냉장고, 키큰장 · 펜던트 2개 · 끝에 뒷발코니 유리 미닫이'},
+{n:'현관',g:'L',r:[3.235,4.785,6.9,8.58],a:2.60,ph:1,t:'폭 1.55 m · 붙박이 신발장(목재 + 간유리 띠) · 검정 화강석 디딤판 · 베이지 타일'},
+{n:'욕실-1',g:'L',r:[1.56,3.16,6.9,9.01],a:3.38,ph:1,t:'욕조형 · 흰 타일 + 연두색 세로 모자이크 띠 · 원목 거울장 · 검정 젠다이 · 바닥 트렌치 배수'},
+{n:'침실-2',g:'L',r:[0.1,3.4,2.0,5.44],a:11.34,ph:1,t:'안목 3.3 m · 밝은 회백색 바닥 · 오렌지 포인트벽 · 4도어 붙박이장 · 싱글침대 · 모자이크 패널 방문'},
+{n:'계단홀',g:'L',r:[8.385,10.0,5.535,6.99],ph:1,t:'오픈형 원목 돌음계단(600 + 650) · 터닝 난간기둥 · 계단 밑 흰 서랍장 · 연두색 문틀'},
+{n:'침실-1',g:'L',r:[8.48,12.38,2.0,5.48],a:13.56,ph:0,t:'안방 · 안목 3.9 m · 앞 발코니와 문·가벽 없이 트임 · 사진 없음 — 도면 치수만 반영'},
+{n:'침실-3',g:'L',r:[8.18,10.05,7.04,9.74],a:8.00,ph:0,t:'도면 치수 1.865 × 2.7 m · 면적표(8.00㎡)와 차이가 있어 현장 확인 필요 · 사진 없음'},
+{n:'드레스룸',g:'L',r:[10.04,11.78,5.59,6.94],a:2.28,ph:0,t:'침실-1에서 출입 · 욕실-2와 연결 · 사진 없음'},
+{n:'욕실-2',g:'L',r:[10.15,11.56,7.04,9.65],a:3.70,ph:1,t:'폭 1.41 m · 샤워부스(간유리 띠 유리) · 회색 타일 + 회색 모자이크 · 원목 거울장 · 비데 · 접이식 샤워의자'},
+{n:'발코니-4 (보조주방·세탁)',g:'L',r:[4.88,8.09,10.28,11.7],ph:1,t:'깊이 1.42 m · 통돌이 세탁기 · 린나이 보일러 · 원목 하부장 보조주방(2구 버너) · 김치냉장고 + 상부장 · 흰 폼브릭 · 갈색 타일'},
+{n:'발코니-1',g:'L',r:[3.49,8.385,0.2,2.0],ph:1,t:'갈색 타일 · 흰 폼브릭 벽 · 화분 여러 개 · 천장 빨래건조대 · 드럼세탁기 · 목재 샷시 · 거실과 문·가벽 없이 트임'},
+{n:'발코니-2',g:'L',r:[0.1,3.4,0.2,2.0],ph:1,t:'간이화단 턱에 에어컨 실외기 · 목재 샷시 · 갈색 타일'},
+{n:'다락',g:'U',r:[4.43,10.505,5.535,10.36],ph:1,h:2.6,t:'6.075 × 4.825 m · 우드 바닥 · 북측 경사천장과 채광 박스 · 계단 개구부 원목 난간 · 알루미늄 슬라이딩 도어 · 매트리스·행거·수납박스'},
+{n:'테라스',g:'U',r:[8.48,12.47,0.3,5.535],ph:1,h:2.6,t:'회색 방수 바닥 · 진회색 라티스 휀스 · 원목 평상 · 화분 박스 · 유리 전실(갈색 타일)'}
+];
+const stage=document.getElementById('stage'),msg=document.getElementById('msg'),labelsEl=document.getElementById('labels');
+const cardsEl=document.getElementById('cards');
+cardsEl.innerHTML=ROOMS.map((o,i)=>{const w=o.r[1]-o.r[0],d=o.r[3]-o.r[2];return `<button class="card" data-i="${i}"><h3>${o.n}<span class="dim">${w.toFixed(2)} × ${d.toFixed(2)} m${o.a?` · 면적표 ${o.a.toFixed(2)}㎡`:''}</span></h3><p>${o.t}</p><span class="tag ${o.ph?'y':''}">${o.ph?'사진 반영':'도면만'}</span></button>`}).join('');
+
+if(!window.THREE||!THREE.OrbitControls){msg.textContent='3D 라이브러리를 불러오지 못했습니다. 새로고침 해 주세요.';}
+else{
+msg.remove();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+stage.insertBefore(renderer.domElement,labelsEl);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,.1,200);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.495;controls.minDistance=3;controls.maxDistance=60;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xb5afa5,.72));
+const sun=new THREE.DirectionalLight(0xfff4e6,.78);
+sun.position.set(-7,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.bias=-.0006;
+scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.16}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.32;ground.receiveShadow=true;scene.add(ground);
+
+const pivot=new THREE.Group();scene.add(pivot);
+const model=new THREE.Group();model.position.set(-6.285,0,6.0);pivot.add(model);
+const LOW=new THREE.Group(),UP=new THREE.Group(),ROOF=new THREE.Group();
+model.add(LOW,UP);UP.add(ROOF);ROOF.visible=false;
+
+// ---------- 재질 ----------
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.86,metalness:0},o||{}));
+function cvs(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;return t}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function wood(h,s,l,k){return cvs(512,512,(g,w)=>{for(let r=0;r<8;r++){let x=-rnd(0,220);while(x<w){const len=rnd(200,420),L=l+rnd(-k,k);g.fillStyle=`hsl(${h},${s}%,${L}%)`;g.fillRect(x,r*64,len,64);for(let j=0;j<7;j++){const yy=r*64+rnd(4,60);g.strokeStyle=`hsla(${h},${s}%,${L-14}%,.3)`;g.lineWidth=rnd(.6,1.6);g.beginPath();g.moveTo(x,yy);g.bezierCurveTo(x+len*.3,yy+rnd(-6,6),x+len*.7,yy+rnd(-6,6),x+len,yy);g.stroke()}if(Math.random()<.45){g.fillStyle=`hsla(${h},${s}%,${L-24}%,.55)`;g.beginPath();g.ellipse(x+rnd(20,len-20),r*64+rnd(18,46),rnd(5,10),rnd(2,4),0,0,7);g.fill()}g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,r*64,2,64);x+=len}g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,r*64,w,1.5)}})}
+function tile(c,gr,n){return cvs(256,256,(g,w)=>{const s=w/n;g.fillStyle=gr;g.fillRect(0,0,w,w);for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=c;g.globalAlpha=rnd(.86,1);g.fillRect(i*s+2,j*s+2,s-4,s-4)}g.globalAlpha=1})}
+const brickT=cvs(512,256,(g,w,h)=>{g.fillStyle='#d9d4cb';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let i=-1;i<6;i++){const x=i*96+(r%2)*48;g.fillStyle=`hsl(40,12%,${rnd(93,97)}%)`;g.fillRect(x+3,r*32+3,90,26)}});brickT.repeat.set(3.3/1.9,1.12/.95);
+const latT=cvs(256,256,(g,w)=>{g.clearRect(0,0,w,w);g.strokeStyle='#2c2f33';g.lineWidth=7;for(let i=-4;i<8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+w,w);g.stroke();g.beginPath();g.moveTo(i*64+w,0);g.lineTo(i*64,w);g.stroke()}g.lineWidth=14;g.strokeRect(0,0,w,w)});
+const T={dark:wood(24,40,24,5),light:wood(36,12,80,4),attic:wood(30,42,42,6),tileB:tile('#a66a43','#d8c8b4',4),tileW:tile('#eeeeea','#c9c9c4',5),tileG:tile('#cfd0cc','#b4b5b0',4),tileE:tile('#d8cdbb','#bfb3a2',3),terr:tile('#b9bec4','#9fa5ac',4)};
+const fm={};const FM=k=>fm[k]||(fm[k]=M(0xffffff,{map:T[k],roughness:.7}));
+const cap=M(0x3a3e44),side=M(0xf3f0ea),sideU=M(0xf7f5f1);
+const wallM=[side,side,cap,side,side,side],wallU=[sideU,sideU,cap,sideU,sideU,sideU];
+const glass=M(0xbcd6e6,{transparent:true,opacity:.28,roughness:.1,metalness:.1,depthWrite:false});
+const sashW=M(0xa9764a),alu=M(0xd9dcdf),slab=M(0xd6d1c8),conc=M(0xaeb2b6);
+const C={wd:M(0x4a2f1f),wm:M(0xb8895a),wh:M(0xf3f3f0),bk:M(0x18191b),gr:M(0x6f9a5a)};
+const roofM=M(0x5a6068,{side:THREE.DoubleSide,roughness:.95});
+
+// ---------- 기하 헬퍼 (도면 좌표 x=동, y=북, h=높이 / m) ----------
+function B(g,x0,x1,y0,y1,h0,h1,m){const e=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,h1-h0,y1-y0),m);e.position.set((x0+x1)/2,(h0+h1)/2,-(y0+y1)/2);e.castShadow=e.receiveShadow=true;g.add(e);return e}
+function Cy(g,x,y,r,h0,h1,m,s){const e=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h1-h0,s||16),m);e.position.set(x,(h0+h1)/2,-y);e.castShadow=true;g.add(e);return e}
+function F(g,r,h,k,sc){const[x0,x1,y0,y1]=r,w=x1-x0,d=y1-y0;B(g,x0,x1,y0,y1,h-.2,h,slab);const p=new THREE.PlaneGeometry(w,d);p.rotateX(-Math.PI/2);const uv=p.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/sc,uv.getY(i)*d/sc);const e=new THREE.Mesh(p,FM(k));e.position.set((x0+x1)/2,h+.003,-(y0+y1)/2);e.receiveShadow=true;g.add(e)}
+function seg(g,ax,c,a,b,t,h0,h1,m){if(b-a<.01||h1-h0<.01)return;ax==='h'?B(g,a,b,c-t/2,c+t/2,h0,h1,m):B(g,c-t/2,c+t/2,a,b,h0,h1,m)}
+function W(g,ax,c,a,b,t,h0,h1,gaps,m){m=m||wallM;let s=a;for(const[g0,g1,k]of(gaps||[])){seg(g,ax,c,s,g0,t,h0,h1,m);const top=h0+(k==='d'?2.1:2.15);if(k!=='o')seg(g,ax,c,g0,g1,t,Math.min(top,h1),h1,m);if(k==='w'||k==='W'){const sill=h0+(k==='w'?.9:.05);seg(g,ax,c,g0,g1,t,h0,sill,m);seg(g,ax,c,g0,g1,.03,sill,top,glass);const mid=(g0+g1)/2;for(const p of[g0+.03,mid,g1-.03])seg(g,ax,c,p-.03,p+.03,t*.6,sill,top,sashW);seg(g,ax,c,g0,g1,t*.6,sill,sill+.05,sashW)}s=g1}seg(g,ax,c,s,b,t,h0,h1,m)}
+function Q(g,p,m){const v=[];for(const i of[0,1,2,0,2,3])v.push(p[i][0],p[i][2],-p[i][1]);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();const e=new THREE.Mesh(geo,m);e.castShadow=e.receiveShadow=true;g.add(e)}
+function G(g,x,t,prof,m){const sh=new THREE.Shape(prof.map(p=>new THREE.Vector2(p[0],p[1])));const e=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),m);e.rotation.y=Math.PI/2;e.position.x=x-t/2;e.castShadow=e.receiveShadow=true;g.add(e)}
+
+// ---------- 1층 바닥 ----------
+const fl=[[[3.44,8.43,2.0,6.9],'dark'],[[1.5,3.44,5.5,6.9],'dark'],[[4.835,8.135,6.9,10.23],'dark'],[[8.43,12.47,2.0,5.535],'dark'],[[8.385,10.0,5.535,6.99],'dark'],[[10.0,11.81,5.535,6.99],'dark'],[[8.135,10.1,6.99,9.8],'dark'],[[0,3.44,2.0,5.5],'light']];
+fl.forEach(([r,k])=>F(LOW,r,0,k,1.6));
+F(LOW,[3.2,4.835,6.9,8.63],-.08,'tileE',1.2);F(LOW,[1.5,3.2,6.9,9.06],-.02,'tileW',1);F(LOW,[10.1,11.6,6.99,9.8],-.02,'tileG',1);
+[[0,3.44,0.2,2.0],[3.44,8.43,0.2,2.0],[8.43,12.47,0.2,2.0],[4.835,8.135,10.23,11.75],[8.135,10.49,9.8,11.12]].forEach(r=>F(LOW,r,-.12,'tileB',1.2));
+
+// ---------- 1층 벽 (도면 치수: 3,490 / 4,990 / 4,090) ----------
+const H=2.3;
+W(LOW,'h',2.0,0,12.57,.2,0,H,[[0.35,3.1,'W'],[3.75,8.1,'d'],[8.75,12.2,'d']]);
+W(LOW,'v',0,2.0,5.5,.2,0,H);W(LOW,'h',5.5,0,1.5,.2,0,H);W(LOW,'v',1.5,5.5,9.06,.15,0,H);W(LOW,'h',9.06,1.5,3.2,.15,0,H);
+W(LOW,'v',3.2,6.9,9.06,.1,0,H);W(LOW,'h',8.63,3.2,4.835,.15,0,H,[[3.5,4.45,'d']]);
+W(LOW,'v',4.835,6.86,10.23,.1,0,H);W(LOW,'h',10.23,4.835,8.135,.12,0,H,[[5.9,7.5,'W']]);W(LOW,'v',8.135,6.9,10.23,.1,0,H);
+W(LOW,'h',6.99,8.135,12.47,.1,0,H,[[8.22,8.75,'d'],[10.2,10.9,'d']]);W(LOW,'h',9.8,8.135,12.47,.15,0,H,[[8.7,9.7,'w'],[10.55,11.2,'w']]);
+W(LOW,'v',10.1,6.99,9.8,.1,0,H);W(LOW,'v',11.59,6.99,9.8,.08,0,H);W(LOW,'v',12.47,2.0,9.8,.2,0,H);
+W(LOW,'v',3.44,2.0,5.5,.1,0,H);W(LOW,'h',5.5,1.5,3.44,.1,0,H,[[2.5,3.3,'d']]);W(LOW,'h',6.9,1.5,3.2,.1,0,H,[[2.3,3.05,'d']]);
+W(LOW,'v',8.43,2.0,5.535,.1,0,H);W(LOW,'h',5.535,8.43,12.47,.1,0,H,[[8.55,9.3,'d'],[10.8,11.55,'d']]);
+W(LOW,'v',10.0,5.535,6.99,.08,0,H);W(LOW,'v',11.81,5.535,6.99,.08,0,H);
+const shaft=M(0xcbc6be);B(LOW,11.63,12.42,7.04,9.75,0,H,shaft);B(LOW,11.85,12.42,5.59,6.94,0,H,shaft);
+// 발코니 바깥 샷시와 칸막이
+W(LOW,'h',0.2,0,12.57,.12,-.12,H,[[0.15,3.3,'w'],[3.6,8.3,'w'],[8.55,12.4,'w']]);
+W(LOW,'v',0,0.2,2.0,.2,-.12,H);W(LOW,'v',3.44,0.2,2.0,.15,-.12,H);W(LOW,'v',8.43,0.2,2.0,.15,-.12,H);W(LOW,'v',12.47,0.2,2.0,.2,-.12,H);
+W(LOW,'h',11.75,4.835,8.135,.15,-.12,H,[[5.7,7.6,'w']]);W(LOW,'v',4.835,10.23,11.75,.15,-.12,H);W(LOW,'v',8.135,10.23,11.75,.15,-.12,H);
+W(LOW,'h',11.12,8.135,10.49,.15,-.12,1.0);W(LOW,'v',10.49,9.8,11.12,.15,-.12,1.0);
+
+// ---------- 1층 가구 (사진 기준 추정) ----------
+const cur=[],K=e=>(cur.push(e),e);
+K(B(LOW,7.96,8.375,2.6,5.0,0,.42,C.wd));K(B(LOW,7.96,8.375,3.2,4.4,.42,.45,C.bk));K(B(LOW,8.25,8.31,3.15,4.45,.55,1.25,C.bk));
+const br=new THREE.MeshStandardMaterial({map:brickT,roughness:.9});B(LOW,8.355,8.38,2.06,5.48,.48,1.6,br);const beM=M(0xd8c9a6);B(LOW,8.36,8.38,2.06,5.48,1.6,H,beM);
+K(B(LOW,3.5,4.15,3.2,5.0,0,.42,C.wd));K(B(LOW,3.5,3.63,3.2,5.0,.42,.86,C.wd));K(B(LOW,3.63,4.13,3.3,4.9,.42,.47,M(0x8d8f8a)));
+Cy(LOW,3.72,2.38,.17,0,1.85,C.wh);B(LOW,3.5,3.85,2.65,2.95,0,.75,M(0xc63a2f));
+Cy(LOW,8.05,2.32,.14,0,.36,M(0xb59a6a));const lf=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),C.gr);lf.position.set(8.05,.95,-2.32);lf.castShadow=true;LOW.add(lf);
+// 주방 (안목 3,210 × 3,280: 하부장 860 / 통로 1,600 / 냉장고 750)
+const kLo=M(0x8a6240),kTop=M(0x1f2422);B(LOW,4.88,5.5,6.95,10.15,0,.86,kLo);B(LOW,4.88,5.53,6.95,10.15,.86,.9,kTop);B(LOW,4.88,5.23,7.3,10.15,1.45,2.28,M(0xf4f4f2,{roughness:.3}));B(LOW,5.22,5.24,7.4,8.9,1.5,2.0,M(0xcfe0e4,{roughness:.2}));
+B(LOW,4.88,5.3,9.2,9.75,1.35,1.47,alu);B(LOW,5.03,5.4,7.9,8.6,.9,.905,M(0x9aa0a6));B(LOW,5.03,5.4,9.2,9.75,.9,.915,C.bk);
+B(LOW,4.79,4.885,6.86,8.6,0,H,M(0xb88c5e));
+const mosT=cvs(512,256,(g,w,h)=>{g.fillStyle='#e8e3d8';g.fillRect(0,0,w,h);const cl=['#d6cfbf','#b8cec6','#e9e0ad','#c6b196','#f3f0ea','#a69780','#dce5da','#8f8a80'];for(let i=0;i<80;i++){g.fillStyle=cl[i%cl.length];g.fillRect(rnd(0,w),rnd(0,h),rnd(28,90),rnd(18,60))}g.strokeStyle='rgba(55,45,35,.55)';g.lineWidth=1.4;for(let i=0;i<46;i++){g.beginPath();if(i%2){const y=rnd(0,h);g.moveTo(rnd(0,w*.6),y);g.lineTo(rnd(w*.4,w),y)}else{const x=rnd(0,w);g.moveTo(x,rnd(0,h*.6));g.lineTo(x,rnd(h*.4,h))}g.stroke()}});mosT.repeat.set(1.6,1);
+const mosM=M(0xffffff,{map:mosT});B(LOW,8.06,8.085,6.95,10.15,0,H,mosM);
+K(B(LOW,7.45,8.06,9.55,10.15,0,2.25,C.wh));K(B(LOW,7.22,8.06,8.6,9.5,0,1.85,M(0x4b4f55,{roughness:.4,metalness:.3})));K(B(LOW,7.6,8.06,8.05,8.55,0,.85,C.bk));
+B(LOW,6.75,7.65,6.95,8.0,.72,.78,M(0x8a5a2e));[[6.8,7.0],[7.55,7.0],[6.8,7.9],[7.55,7.9]].forEach(([x,y])=>B(LOW,x,x+.07,y,y+.07,0,.72,M(0x8a5a2e)));
+[[6.45,7.2],[6.45,7.8]].forEach(([x,y])=>{B(LOW,x-.2,x+.2,y-.21,y+.21,.44,.49,C.wm);B(LOW,x-.24,x-.18,y-.21,y+.21,.49,1.1,C.wm)});
+[[7.2,7.2],[7.2,7.75]].forEach(([x,y])=>{Cy(LOW,x,y,.006,1.8,H,alu,4);Cy(LOW,x,y,.07,1.52,1.8,M(0xeef3f3,{transparent:true,opacity:.75}))});
+// 뒷발코니(보조주방·세탁)
+B(LOW,4.95,5.62,10.33,11.0,-.12,.85,M(0x9ea3a8));B(LOW,4.93,5.25,11.15,11.6,1.1,1.8,C.wh);
+B(LOW,5.75,7.35,11.12,11.67,-.12,.82,M(0xc39a62));B(LOW,5.75,7.38,11.1,11.67,.82,.86,M(0xf1efea));B(LOW,5.9,6.3,11.3,11.6,.86,.9,alu);
+K(B(LOW,7.35,8.05,10.33,10.98,-.12,1.72,M(0xe3e6e9,{roughness:.35})));B(LOW,7.33,8.07,10.3,11.0,1.9,H,C.wh);B(LOW,7.55,7.9,11.1,11.5,-.12,1.35,C.wh);
+B(LOW,4.4,4.785,7.05,8.55,0,2.25,M(0xb08a62));B(LOW,4.385,4.4,7.05,8.55,1.15,1.45,M(0xdfe5e4));B(LOW,3.235,4.785,6.9,7.02,-.08,0,M(0x1c1d1f));
+B(LOW,1.58,3.15,8.3,9.0,0,.55,C.wh);B(LOW,2.05,2.65,8.99,9.01,.55,H,M(0x9fc24c));Cy(LOW,1.85,7.2,.18,0,.4,C.wh);B(LOW,1.58,1.85,7.6,8.1,.75,.85,C.wh);B(LOW,1.57,1.61,7.3,8.25,1.2,1.9,M(0xb88c5e));
+B(LOW,.12,.72,3.25,5.05,0,2.25,M(0xc49a6c));B(LOW,.72,.735,3.25,5.05,1.0,1.3,M(0x9c8a66));const orM=M(0xd8622f);B(LOW,3.375,3.39,2.06,5.44,0,H,orM);
+B(LOW,2.25,3.3,2.7,4.75,0,.42,C.wh);B(LOW,2.25,3.3,2.7,4.4,.42,.56,M(0xe9afbb));B(LOW,2.6,3.0,4.45,4.7,.42,.55,C.wh);B(LOW,.15,.6,2.2,2.9,0,.7,M(0x8d9094));
+Cy(LOW,10.45,7.45,.18,0,.4,C.wh);B(LOW,11.1,11.55,7.6,8.1,.75,.85,C.wh);B(LOW,11.51,11.55,7.4,8.3,1.2,1.9,M(0xb88c5e));B(LOW,10.15,11.56,8.74,8.76,0,2.0,glass);B(LOW,10.15,11.56,8.76,9.65,-.02,0,M(0xc9ccc9));
+K(B(LOW,3.55,4.2,1.15,1.85,-.12,.75,M(0xb5b9be)));[[4.9,.55,.32],[5.5,.5,.25],[6.2,.55,.3],[6.9,.5,.24],[7.6,.55,.34],[8.1,1.3,.42]].forEach(([x,y,r])=>{Cy(LOW,x,y,.15,-.12,.3,C.wh);const t=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),C.gr);t.position.set(x,.35+r*1.4,-y);t.castShadow=true;LOW.add(t)});B(LOW,5.0,6.2,1.0,1.06,1.9,1.94,alu);B(LOW,4.3,4.75,1.4,1.8,-.12,.15,M(0x7b8c69));
+B(LOW,.1,3.3,.26,.85,-.12,.5,M(0xd8d2c8));B(LOW,1.35,2.25,.3,.72,.2,.86,M(0xededea));B(LOW,.55,1.25,.3,.75,.5,.8,M(0xcfb58a));
+B(LOW,8.55,12.4,.26,.85,-.12,.5,M(0xd8d2c8));
+// 돌음계단 (13단, 오픈 라이저)
+const sc={x:9.38,y:6.27},stp=13;
+for(let i=0;i<stp;i++){const a=(180+i*270/(stp-1))*Math.PI/180,h=(i+1)*2.6/(stp+1),r=.31;const e=new THREE.Mesh(new THREE.BoxGeometry(.52,.045,.3),C.wm);e.position.set(sc.x+r*Math.cos(a),h,-(sc.y+r*Math.sin(a)));e.rotation.y=a;e.castShadow=e.receiveShadow=true;LOW.add(e);Cy(LOW,sc.x+.56*Math.cos(a),sc.y+.56*Math.sin(a),.018,h,h+.9,C.wm,8)}
+Cy(LOW,sc.x,sc.y,.05,0,3.5,C.wm,10);B(LOW,9.55,9.95,5.6,5.95,0,.9,C.wh);
+
+// ---------- 다락·테라스 (UP) ----------
+const U0=2.6;
+[[4.43,8.8,5.535,10.36],[8.8,10.505,6.9,10.36],[9.98,10.505,5.535,6.9]].forEach(r=>F(UP,r,U0,'attic',1.6));
+F(UP,[8.48,12.47,.3,5.535],U0,'terr',1.2);B(UP,8.6,10.5,4.55,5.535,U0,U0+.02,FM('tileB'));
+W(UP,'h',5.535,4.43,10.505,.12,U0,4.9,[[10.0,10.45,'d']],wallU);W(UP,'h',10.36,4.43,10.505,.12,U0,3.05,null,wallU);
+const prof=[[5.535,U0],[10.36,U0],[10.36,3.05],[7.6,4.9],[5.535,4.9]];G(UP,4.43,.12,prof,sideU);G(UP,10.505,.12,prof,sideU);
+B(UP,10.0,10.45,5.49,5.51,U0,4.6,glass);B(UP,10.0,10.04,5.48,5.52,U0,4.6,alu);B(UP,10.41,10.45,5.48,5.52,U0,4.6,alu);
+// 계단 개구부 난간
+const rail=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/.13));for(let i=0;i<=n;i++){const t=i/n;Cy(UP,x0+(x1-x0)*t,y0+(y1-y0)*t,.017,U0,U0+.86,C.wm,8)}seg(UP,x0===x1?'v':'h',x0===x1?x0:y0,x0===x1?Math.min(y0,y1):Math.min(x0,x1),x0===x1?Math.max(y0,y1):Math.max(x0,x1),.07,U0+.86,U0+.93,C.wm)};
+rail(8.8,6.9,9.98,6.9);rail(8.8,5.6,8.8,6.35);[[8.8,6.9],[8.8,6.35]].forEach(([x,y])=>{B(UP,x-.05,x+.05,y-.05,y+.05,U0,U0+1.05,C.wm);const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),C.wm);b.position.set(x,U0+1.11,-y);UP.add(b)});
+// 다락 가구
+B(UP,5.85,7.6,7.0,9.3,U0,U0+.015,M(0xb88a4c));B(UP,6.0,7.45,7.15,9.1,U0+.015,U0+.1,C.wh);B(UP,6.0,7.45,7.55,9.1,U0+.1,U0+.16,M(0x23294a));B(UP,6.45,6.95,8.7,8.98,U0+.16,U0+.22,M(0xf0c8c8));
+Cy(UP,8.2,9.05,.025,U0,3.95,alu,8);B(UP,7.95,8.5,8.9,9.2,2.95,3.75,M(0x2a2b33));B(UP,8.4,8.9,9.25,9.65,U0,U0+.3,C.wm);
+[[5.0,5.55,.0],[5.6,6.15,.0],[6.2,6.75,.0],[6.8,7.35,.0],[6.8,7.35,.3],[7.4,7.95,.0]].forEach(([a,b,z],i)=>B(UP,a,b,9.45,9.95,U0+z,U0+z+.3,i%2?M(0xdfe3e6):C.wh));
+B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm);
+// 테라스
+const lat=L=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,1);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
+W(UP,'h',.3,8.48,12.47,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',12.47,.3,5.535,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',8.48,.3,4.55,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);
+B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));
+B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U0+.3,M(0x3c3f44));
+[1.8,2.6,3.4].forEach(y=>{B(UP,11.75,12.3,y,y+.6,U0,U0+.35,C.wh);B(UP,11.8,12.25,y+.05,y+.55,U0+.35,U0+.5,C.gr)});
+Cy(UP,11.95,4.6,.2,U0,U0+.4,M(0xb77a5a));const tr=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x8a5a52));tr.scale.set(.8,1,.8);tr.position.set(11.95,U0+1.3,-4.6);tr.castShadow=true;UP.add(tr);
+// 유리 전실
+B(UP,8.6,10.5,4.54,4.56,U0,4.6,glass);B(UP,10.49,10.51,4.55,5.535,U0,4.6,glass);B(UP,8.6,10.5,4.55,5.535,4.6,4.66,M(0xf2f2ef));
+[[8.6,4.55],[9.55,4.55],[10.5,4.55],[10.5,5.5]].forEach(([x,y])=>B(UP,x-.03,x+.03,y-.03,y+.03,U0,4.6,M(0xf2f2ef)));
+
+// ---------- 지붕 (켜기/끄기) ----------
+Q(ROOF,[[3.49,2.0,2.8],[8.385,2.0,2.8],[8.385,3.7675,3.5],[3.49,3.7675,3.5]],roofM);Q(ROOF,[[3.49,3.7675,3.5],[8.385,3.7675,3.5],[8.385,5.535,2.8],[3.49,5.535,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.3],[8.385,2.0,2.3],[8.385,2.0,2.8],[3.49,2.0,2.8]],roofM);Q(ROOF,[[3.49,5.535,2.3],[8.385,5.535,2.3],[8.385,5.535,2.8],[3.49,5.535,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.3],[3.49,5.535,2.3],[3.49,5.535,2.8],[3.49,2.0,2.8]],roofM);Q(ROOF,[[8.385,2.0,2.3],[8.385,5.535,2.3],[8.385,5.535,2.8],[8.385,2.0,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.8],[3.49,5.535,2.8],[3.49,3.7675,3.5],[3.49,3.7675,3.5]],roofM);Q(ROOF,[[8.385,2.0,2.8],[8.385,5.535,2.8],[8.385,3.7675,3.5],[8.385,3.7675,3.5]],roofM);Q(ROOF,[[3.39,.2,2.3],[8.48,.2,2.3],[8.48,2.0,2.3],[3.39,2.0,2.3]],roofM);
+
+Q(ROOF,[[4.33,5.535,4.98],[10.6,5.535,4.98],[10.6,7.6,4.98],[4.33,7.6,4.98]],roofM);
+Q(ROOF,[[4.33,7.6,4.98],[10.6,7.6,4.98],[10.6,10.6,2.9],[4.33,10.6,2.9]],roofM);
+const hs=y=>4.98-(y-7.6)*(2.08/3)+.03;Q(ROOF,[[5.0,8.0,hs(8.0)],[6.7,8.0,hs(8.0)],[6.7,9.0,hs(9.0)],[5.0,9.0,hs(9.0)]],M(0xcfe3ef,{side:THREE.DoubleSide,roughness:.2}));
+Q(ROOF,[[-.1,.2,2.55],[3.39,.2,2.55],[3.39,5.8,4.4],[-.1,5.8,4.4]],roofM);Q(ROOF,[[-.1,5.8,4.4],[4.5,5.8,4.4],[4.5,9.4,2.55],[-.1,9.4,2.55]],roofM);
+Q(ROOF,[[10.505,5.535,3.4],[12.57,5.535,3.4],[12.57,10.0,2.6],[10.505,10.0,2.6]],roofM);
+
+// ---------- 계획안: 장판 2.8T · 실크 도배 · 거실 실링팬 + 다운라이트 ----------
+const LIT=new THREE.Group();LOW.add(LIT);LIT.visible=false;
+const HS=2.8,HR=3.5;const GH=(x,y)=>{if(y>5.535||y<2.0||x<3.49||x>8.385)return 2.3;return HS+(HR-HS)*Math.min(y-2.0,5.535-y)/1.7675};const fc={x:5.94,y:3.77};Cy(LIT,fc.x,fc.y,.02,2.8,3.48,C.bk,6);Cy(LIT,fc.x,fc.y,.14,2.62,2.8,M(0x2b2b2d));
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5,e=new THREE.Mesh(new THREE.BoxGeometry(.56,.012,.13),M(0x6b4a30));e.position.set(fc.x+.42*Math.cos(a),2.72,-(fc.y+.42*Math.sin(a)));e.rotation.y=a;e.castShadow=true;LIT.add(e)}
+const glowM=M(0xfff1cf,{emissive:0xffd890,emissiveIntensity:1});
+const spot=(x,y,r,c)=>{const h=GH(x,y);Cy(LIT,x,y,r*1.1,h-.04,h-.005,glowM,20);const d=new THREE.Mesh(new THREE.CircleGeometry(r*9,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.012,-y);LIT.add(d)};
+const DL1=[[4.65,2.82],[4.85,2.82],[7.03,2.82],[7.23,2.82]],DL3=[[4.65,4.72],[4.85,4.72],[7.03,4.72],[7.23,4.72]],DLX=[[4.75,6.2],[7.13,6.2]];[...DL1,...DL3].forEach(([x,y])=>spot(x,y,.05,0xfff0d0));// 복도·계단홀·주방 다운라이트(식탁 펜던트는 유지)
+const DLH=[[4.75,6.2],[7.13,6.2],[9.2,6.26]],DLK=[[5.8,8.55],[5.8,9.65],[6.95,8.55],[6.95,9.65]];[...DLH,...DLK].forEach(([x,y])=>spot(x,y,.05,0xfff0d0));
+// 방등: 오스람(LEDVANCE) 스마트 LED 원형 60W, Ø500 × 70 mm — 침실 1·2·3 가운데
+const RLAMP=[[10.43,3.74],[1.75,3.72],[9.115,8.39]];const rlM=M(0xfbfbf8,{emissive:0xfff2d8,emissiveIntensity:.55}),rrM=M(0xc9ccd0,{metalness:.6,roughness:.3});RLAMP.forEach(([x,y])=>{Cy(LIT,x,y,.25,2.23,2.3,rlM,40);Cy(LIT,x,y,.252,2.27,2.3,rrM,40);const d=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.2,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.013,-y);LIT.add(d)});
+const PF=new THREE.Group();LIT.add(PF);
+// 실내 천장면(실크 흰색) — 밤 시뮬레이션에서 올려다볼 때
+const CEIL=new THREE.Group();LIT.add(CEIL);CEIL.visible=false;
+{const cm=M(0xf2f0eb,{side:THREE.DoubleSide,emissive:0x2a2722});const e=.012;
+ const X0=3.49+e,X1=8.385-e,Y0=2.0+e,Y1=5.535-e;Q(CEIL,[[X0,Y0,HS],[X1,Y0,HS],[X1,3.7675,HR-e],[X0,3.7675,HR-e]],cm);Q(CEIL,[[X0,3.7675,HR-e],[X1,3.7675,HR-e],[X1,Y1,HS],[X0,Y1,HS]],cm);Q(CEIL,[[X0,Y0,2.3-e],[X1,Y0,2.3-e],[X1,Y0,HS],[X0,Y0,HS]],cm);Q(CEIL,[[X0,Y1,2.3-e],[X1,Y1,2.3-e],[X1,Y1,HS],[X0,Y1,HS]],cm);Q(CEIL,[[X0,Y0,2.3-e],[X0,Y1,2.3-e],[X0,Y1,HS],[X0,Y0,HS]],cm);Q(CEIL,[[X1,Y0,2.3-e],[X1,Y1,2.3-e],[X1,Y1,HS],[X1,Y0,HS]],cm);Q(CEIL,[[X0,Y0,HS],[X0,Y1,HS],[X0,3.7675,HR-e],[X0,3.7675,HR-e]],cm);Q(CEIL,[[X1,Y0,HS],[X1,Y1,HS],[X1,3.7675,HR-e],[X1,3.7675,HR-e]],cm);B(CEIL,3.49,8.385,1.99,2.01,2.27,2.3,M(0xe8e4dc));B(CEIL,3.49,3.51,2.0,5.535,2.27,2.3,M(0xe8e4dc));B(CEIL,8.365,8.385,2.0,5.535,2.27,2.3,M(0xe8e4dc));
+ Q(CEIL,[[3.49,5.535,2.3-e],[8.385,5.535,2.3-e],[8.385,6.9,2.3-e],[3.49,6.9,2.3-e]],cm);}
+// 커튼박스 간접조명 (B안: 커튼박스 앞 몰딩 위에서 경사천장 쪽으로 업라이트, 24V CCT 스트립 약 4.8 m)
+const cbH=GH;
+B(LIT,3.49,8.385,2.0,2.2,2.05,2.18,M(0xf6f5f2));B(LIT,3.49,8.385,2.2,2.24,2.05,2.24,M(0xf6f5f2));
+B(LIT,3.55,8.33,2.16,2.2,2.18,2.2,M(0xfff4dc,{emissive:0xffe2a8,emissiveIntensity:1.2}));
+{const wm=new THREE.MeshBasicMaterial({color:0xffd99a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
+ Q(LIT,[[4.4,2.03,2.24],[7.5,2.03,2.24],[7.5,2.03,HS-.02],[4.4,2.03,HS-.02]],wm);Q(LIT,[[4.4,2.03,HS-.02],[7.5,2.03,HS-.02],[7.5,2.7,cbH(7.5,2.7)-.02],[4.4,2.7,cbH(4.4,2.7)-.02]],wm);}
+const fab=M(0xcdc6ba),fab2=M(0xbfb7aa),wht=M(0xf2f1ed,{roughness:.4});
+// 벽걸이 TV 70" (약 1.56 × 0.89 m) — TV벽 위 삼각형 면 꼭짓점 가운데에 맞춤 + 플로팅 낮은장
+B(PF,8.325,8.35,2.99,4.55,.95,1.84,M(0x111214,{roughness:.25}));B(PF,8.0,8.35,2.67,4.87,.22,.52,wht);B(PF,8.05,8.12,3.27,4.27,.52,.58,C.bk);
+// 소파 (기본 ㄴ자 6인 / 2인+3인)
+const sofa=(g,x0,x1,y0,y1,bk)=>{B(g,x0,x1,y0,y1,.05,.42,fab);const t=.22;
+ const bb={w:[x0,x0+t,y0,y1],e:[x1-t,x1,y0,y1],n:[x0,x1,y1-t,y1],s:[x0,x1,y0,y0+t]}[bk];B(g,bb[0],bb[1],bb[2],bb[3],.42,.82,fab2)};
+const SL=new THREE.Group(),S23=new THREE.Group();PF.add(SL,S23);S23.visible=false;
+sofa(SL,3.55,4.5,2.85,5.6,'w');sofa(SL,4.5,5.35,4.7,5.6,'n');B(SL,3.77,4.5,2.85,3.05,.42,.62,fab2);B(SL,5.15,5.35,4.7,5.38,.42,.62,fab2);
+sofa(S23,3.55,4.5,3.15,5.45,'w');B(S23,3.77,4.5,3.15,3.33,.42,.62,fab2);B(S23,3.77,4.5,5.27,5.45,.42,.62,fab2);
+sofa(S23,4.85,6.45,5.75,6.65,'n');B(S23,4.85,5.03,5.75,6.43,.42,.62,fab2);B(S23,6.27,6.45,5.75,6.43,.42,.62,fab2);
+B(PF,5.0,5.95,3.35,4.45,.3,.36,M(0xd9c7a8));B(PF,4.95,7.6,2.75,5.3,.003,.012,M(0xe9e3d8));
+document.getElementById('sofa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.v==='L';SL.visible=l;S23.visible=!l;
+ document.querySelectorAll('#sofa button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+// 주방: 식당쪽 벽에 LG 1도어 냉장고 3대(폭 약 0.6 m씩, 기존 냉장고·전자레인지장·키큰장 철거)
+const frM=M(0xf1efea,{roughness:.18}),hdM=M(0x55585c,{roughness:.3,metalness:.6});[8.28,8.9,9.52].forEach(y=>{B(PF,7.36,8.06,y,y+.6,0,1.86,frM);B(PF,7.35,7.36,y+.015,y+.585,.06,1.84,frM);B(PF,7.31,7.35,y+.05,y+.08,1.0,1.45,hdM)});
+B(PF,7.36,8.06,8.28,10.12,1.86,H,wht);
+// 뒷발코니: LG 워시콤보 (약 700×830×990 mm) — 기존 세탁기 자리
+B(PF,7.24,8.07,10.33,11.03,-.12,.87,M(0xd8cfbf,{roughness:.35}));B(PF,7.225,7.24,10.45,10.91,.12,.6,M(0x3a3b3e,{roughness:.2}));
+const jangT=wood(34,28,66,3),orig={dark:T.dark,light:T.light},silk=new THREE.Color(0xf4f2ee);
+const keep={br:[br.map,br.color.clone()],or:orM.color.clone(),be:beM.color.clone(),mo:mosM.map};
+function setPlan(on){fm.dark.map=on?jangT:orig.dark;fm.light.map=on?jangT:orig.light;
+ br.map=on?null:keep.br[0];kLo.color.set(on?0xf3f2ee:0x8a6240);kTop.color.set(on?0xe4e0d8:0x1f2422);cur.forEach(m=>m.visible=!on);['sofa','sofaL'].forEach(i=>document.getElementById(i).hidden=!on);br.color.copy(on?silk:keep.br[1]);orM.color.copy(on?silk:keep.or);beM.color.copy(on?silk:keep.be);mosM.map=on?null:keep.mo;
+ [fm.dark,fm.light,br,mosM].forEach(m=>m.needsUpdate=true);LIT.visible=on;simShow(on);
+ document.querySelectorAll('#plan button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='plan')===on));document.getElementById('planNote').hidden=!on}
+document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPlan(b.dataset.v==='plan')});
+
+// ---------- 조명 시뮬레이션 (밤, 거실 내부 시점) ----------
+const simEl=document.getElementById('sim'),q=id=>document.getElementById(id);
+const ceil=GH;
+const mk=(x,y,h,kind)=>{let L;if(kind==='spot'){L=new THREE.SpotLight(0xffffff,0,9,Math.PI/3.2,.7,1.6);L.target.position.set(x,0,-y);LIT.add(L.target)}else L=new THREE.PointLight(0xffffff,0,kind==='strip'?4.5:8,1.6);L.position.set(x,h,-y);LIT.add(L);return L};
+const sp=a=>a.map(([x,y])=>mk(x,y,ceil(x,y)-.08,'spot')),g1=sp(DL1),g3=sp(DL3),fanL=mk(fc.x,fc.y,2.55,'pt'),g4=[new THREE.AmbientLight(0xffffff,0)];LIT.add(g4[0]);
+let night=false,saved=null;
+function ctCol(k){const c=new THREE.Color(),w=new THREE.Color(0xffc98e),m=new THREE.Color(0xffeedd),c5=new THREE.Color(0xf2f4ff);return k<=4000?c.copy(w).lerp(m,(k-3000)/1000):c.copy(m).lerp(c5,(k-4000)/1000)}
+function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCol(ct),on=[1,0,3,4,5].map(i=>i?q('c'+i).checked:false);
+ q('dimV').textContent=Math.round(d*100)+'%';q('ctV').textContent=ct+'K';
+ const A=16.5,MF=.8;let lm=0;if(on[0])lm+=4*LM*.6;if(on[2])lm+=4*LM*.6;lm*=d;if(on[3])lm+=4800*.3*d;if(on[4])lm+=2000*.5;const lx=Math.round(lm*MF/A);
+ q('luxV').textContent=lx;q('luxM').style.width=Math.min(100,lx/300*100)+'%';q('luxT').textContent=lx<100?'어두움 · 거실 권장 150~300 lx':lx<150?'약간 어두움 · 권장 150~300 lx':lx<=300?'적정 · 권장 150~300 lx':'밝음 · 디밍으로 낮춰 쓰기';
+ const k=night?1:0,I=k*LM/700*1.1*d;[[g1,0],[g3,2]].forEach(([g,i])=>g.forEach(L=>{L.color.copy(col);L.intensity=on[i]?I:0}));
+ g4.forEach(L=>{L.color.copy(col);L.intensity=on[3]?k*.22*d:0});fanL.color.set(0xffe6c4);fanL.intensity=on[4]?k*.9:0}
+function setNight(on){night=on;simEl.dataset.night=on;q('nightB').textContent=on?'낮 · 조감도로 돌아가기':'밤 · 거실 안에서 보기';
+ scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;stage.style.background=on?'#15161a':'';
+ if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
+  Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});look('tv')}
+ else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
+ q('looks').hidden=!on;CEIL.visible=on;
+ simCalc()}
+const EYE=[4.45,1.35,-4.4],LOOK={tv:[8.3,1.5,-3.77],ceil:[6.4,3.3,-3.77],win:[6.2,1.4,-1.0],hall:[6.2,1.5,-6.6],sofa:[3.5,1.0,-3.9]};
+function look(k){const e=new THREE.Vector3(...EYE),d=new THREE.Vector3(...LOOK[k]).sub(e).normalize().multiplyScalar(.25);anim={p:LOW.localToWorld(e.clone()),t:LOW.localToWorld(e.clone().add(d))}}
+function simShow(on){simEl.hidden=!on;if(!on&&night)setNight(false);simCalc()}
+q('nightB').addEventListener('click',()=>setNight(!night));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
+if(location.hash==='#plan')setPlan(true);
+
+// ---------- 이름표 ----------
+const labs=[],tmp=new THREE.Vector3();
+function lab(g,t,s,x,y,h,cls){const o=new THREE.Object3D();o.position.set(x,h,-y);g.add(o);const d=document.createElement('div');d.className='lab '+(cls||'');d.innerHTML=`<b>${t}</b>${s?`<span>${s}</span>`:''}`;labelsEl.appendChild(d);labs.push({o,d});return labs.length-1}
+ROOMS.forEach(o=>{const[x0,x1,y0,y1]=o.r,a=o.a||((x1-x0)*(y1-y0));o.li=lab(o.g==='U'?UP:LOW,o.n,a<4.5?'':`${a.toFixed(1)}㎡ · ${(a/3.3058).toFixed(1)}평`,(x0+x1)/2,(y0+y1)/2,(o.h||0)+.15)});
+lab(LOW,'남 · 앞 발코니','',6.3,-.9,0,'dir');lab(LOW,'엘리베이터 홀 쪽','',.4,7.6,0,'dir');
+
+// ---------- 보기 상태 ----------
+let upTarget=3.4,showLabs=true,anim=null,focusI=-1;
+const presets={aerial:[14,15,17],front:[0,5,22],top:[0,27,3]};
+function goCam(k){const ty=UP.visible&&LOW.visible&&upTarget>0?2.6:(UP.visible&&!LOW.visible?2.8:1);const p=presets[k];anim={t:new THREE.Vector3(0,ty,0),p:new THREE.Vector3(p[0],p[1]+ty-1,p[2])}}
+function setMode(v){LOW.visible=v!=='upper';UP.visible=v!=='lower';upTarget=v==='explode'?3.4:0;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+document.getElementById('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.v);try{localStorage.setItem('housemode',b.dataset.v)}catch(_){}}});
+document.getElementById('cam').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goCam(b.dataset.v)});
+const tog=(id,f)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f(on)})};
+tog('roofT',on=>{ROOF.visible=on});tog('labT',on=>{showLabs=on});
+tog('mirT',on=>{pivot.scale.x=on?-1:1});pivot.scale.x=-1;
+cardsEl.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const o=ROOMS[+c.dataset.i];if(o.g==='U'&&!UP.visible)setMode('whole');if(o.g==='L'&&!LOW.visible)setMode('lower');if(o.g==='L'&&UP.visible&&upTarget===0)setMode('explode');
+ focusI=o.li;labs.forEach((l,i)=>l.d.classList.toggle('on',i===focusI));
+ const[x0,x1,y0,y1]=o.r;const w=new THREE.Vector3((x0+x1)/2,(o.h||0)+(o.g==='U'?upTarget:0),-(y0+y1)/2);model.localToWorld(w);
+ const dir=camera.position.clone().sub(controls.target).normalize();dir.y=Math.max(dir.y,.8);dir.normalize();anim={t:w,p:w.clone().add(dir.multiplyScalar(12))};stage.scrollIntoView({behavior:'smooth',block:'center'})});
+controls.addEventListener('start',()=>{anim=null});
+try{const m=localStorage.getItem('housemode');if(m)setMode(m)}catch(_){}
+
+camera.position.set(14,16.6,17);controls.target.set(0,2.6,0);
+const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?50:38;camera.updateProjectionMatrix()};
+const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){requestAnimationFrame(loop);
+ const k=reduce?1:.12;UP.position.y+=(upTarget-UP.position.y)*k;
+ if(anim){controls.target.lerp(anim.t,k*1.2);camera.position.lerp(anim.p,k*1.2);if(camera.position.distanceTo(anim.p)<.02&&controls.target.distanceTo(anim.t)<.01)anim=null}
+ controls.update();renderer.render(scene,camera);
+ const W2=stage.clientWidth/2,H2=stage.clientHeight/2;
+ for(const l of labs){let vis=showLabs&&l.o.parent.visible&&!(l.o.parent===LOW&&ROOF.visible&&UP.visible&&UP.position.y<1);if(vis){l.o.getWorldPosition(tmp).project(camera);vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05}
+  l.d.style.display=vis?'':'none';if(vis)l.d.style.transform=`translate(${(tmp.x*W2+W2).toFixed(1)}px,${(-tmp.y*H2+H2).toFixed(1)}px) translate(-50%,-50%)`}}
+loop();
+}
+}
+</script>
+</body></html>
