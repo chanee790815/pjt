@@ -318,7 +318,7 @@ const spot=(x,y,r,c)=>{const h=GH(x,y);Cy(LIT,x,y,r*1.1,h-.04,h-.005,glowM,20);c
 const DL1=[[4.65,2.82],[4.85,2.82],[7.03,2.82],[7.23,2.82]],DL3=[[4.65,4.72],[4.85,4.72],[7.03,4.72],[7.23,4.72]],DLX=[[4.75,6.2],[7.13,6.2]];[...DL1,...DL3].forEach(([x,y])=>spot(x,y,.05,0xfff0d0));// 복도·계단홀·주방 다운라이트(식탁 펜던트는 유지)
 const DLH=[[4.75,6.2],[7.13,6.2],[9.2,6.26]],DLK=[[5.8,8.55],[5.8,9.65],[6.95,8.55],[6.95,9.65]];[...DLH,...DLK].forEach(([x,y])=>spot(x,y,.05,0xfff0d0));
 // 방등: 오스람(LEDVANCE) 스마트 LED 원형 60W, Ø500 × 70 mm — 침실 1·2·3 가운데
-const RLAMP=[[10.43,3.74],[1.75,3.72],[9.115,8.39]];const rlM=M(0xfbfbf8,{emissive:0xfff2d8,emissiveIntensity:.55}),rrM=M(0xc9ccd0,{metalness:.6,roughness:.3});RLAMP.forEach(([x,y])=>{Cy(LIT,x,y,.25,2.23,2.3,rlM,40);Cy(LIT,x,y,.252,2.27,2.3,rrM,40);const d=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.2,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.013,-y);LIT.add(d)});
+const RLAMP=[[10.43,3.74],[1.75,3.72],[9.115,8.39]];const rlM=M(0xfbfbf8,{emissive:0xfff2d8,emissiveIntensity:.55}),rrM=M(0xc9ccd0,{metalness:.6,roughness:.3});RLAMP.forEach(([x,y])=>{Cy(LIT,x,y,.25,2.23,2.284,rlM,40).castShadow=false;Cy(LIT,x,y,.256,2.272,2.3,rrM,40).castShadow=false;const d=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),new THREE.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:.2,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.013,-y);LIT.add(d)});
 const PF=new THREE.Group();LIT.add(PF);
 // 실내 천장면(실크 흰색) — 밤 시뮬레이션에서 올려다볼 때
 const CEIL=new THREE.Group();LIT.add(CEIL);CEIL.visible=false;
