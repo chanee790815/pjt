@@ -212,7 +212,7 @@ function B(g,x0,x1,y0,y1,h0,h1,m){const e=new THREE.Mesh(new THREE.BoxGeometry(x
 function Cy(g,x,y,r,h0,h1,m,s){const e=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h1-h0,s||16),m);e.position.set(x,(h0+h1)/2,-y);e.castShadow=true;g.add(e);return e}
 function F(g,r,h,k,sc){const[x0,x1,y0,y1]=r,w=x1-x0,d=y1-y0;B(g,x0,x1,y0,y1,h-.2,h,slab);const p=new THREE.PlaneGeometry(w,d);p.rotateX(-Math.PI/2);const uv=p.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/sc,uv.getY(i)*d/sc);const e=new THREE.Mesh(p,FM(k));e.position.set((x0+x1)/2,h+.003,-(y0+y1)/2);e.receiveShadow=true;g.add(e)}
 function seg(g,ax,c,a,b,t,h0,h1,m){if(b-a<.01||h1-h0<.01)return;ax==='h'?B(g,a,b,c-t/2,c+t/2,h0,h1,m):B(g,c-t/2,c+t/2,a,b,h0,h1,m)}
-function W(g,ax,c,a,b,t,h0,h1,gaps,m){m=m||wallM;let s=a;for(const[g0,g1,k]of(gaps||[])){seg(g,ax,c,s,g0,t,h0,h1,m);const top=h0+(k==='d'?2.1:2.15);if(k!=='o')seg(g,ax,c,g0,g1,t,Math.min(top,h1),h1,m);if(k==='w'||k==='W'){const sill=h0+(k==='w'?.9:.05);seg(g,ax,c,g0,g1,t,h0,sill,m);seg(g,ax,c,g0,g1,.03,sill,top,glass);const mid=(g0+g1)/2;for(const p of[g0+.03,mid,g1-.03])seg(g,ax,c,p-.03,p+.03,t*.6,sill,top,sashW);seg(g,ax,c,g0,g1,t*.6,sill,sill+.05,sashW)}s=g1}seg(g,ax,c,s,b,t,h0,h1,m)}
+function W(g,ax,c,a,b,t,h0,h1,gaps,m){m=m||wallM;let s=a;for(const[g0,g1,k]of(gaps||[])){seg(g,ax,c,s,g0,t,h0,h1,m);const top=h0+(k==='d'?2.1:2.15);if(k!=='o')seg(g,ax,c,g0,g1,t,Math.min(top,h1),h1,m);if(k==='w'||k==='W'||k==='F'){const sill=h0+(k==='w'?.9:k==='F'?.2:.05);seg(g,ax,c,g0,g1,t,h0,sill,m);seg(g,ax,c,g0,g1,.03,sill,top,glass);const mid=(g0+g1)/2;for(const p of[g0+.03,mid,g1-.03])seg(g,ax,c,p-.03,p+.03,t*.6,sill,top,sashW);seg(g,ax,c,g0,g1,t*.6,sill,sill+.05,sashW)}s=g1}seg(g,ax,c,s,b,t,h0,h1,m)}
 function Q(g,p,m){const v=[];for(const i of[0,1,2,0,2,3])v.push(p[i][0],p[i][2],-p[i][1]);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();const e=new THREE.Mesh(geo,m);e.castShadow=e.receiveShadow=true;g.add(e)}
 function G(g,x,t,prof,m){const sh=new THREE.Shape(prof.map(p=>new THREE.Vector2(p[0],p[1])));const e=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),m);e.rotation.y=Math.PI/2;e.position.x=x-t/2;e.castShadow=e.receiveShadow=true;g.add(e)}
 
@@ -235,7 +235,7 @@ W(LOW,'v',8.43,2.0,5.535,.1,0,H);W(LOW,'h',5.535,8.43,12.47,.1,0,H,[[8.55,9.3,'d
 W(LOW,'v',10.0,5.535,6.99,.08,0,H);W(LOW,'v',11.81,5.535,6.99,.08,0,H);
 const shaft=M(0xcbc6be);B(LOW,11.63,12.42,7.04,9.75,0,H,shaft);B(LOW,11.85,12.42,5.59,6.94,0,H,shaft);
 // 발코니 바깥 샷시와 칸막이
-W(LOW,'h',0.2,0,12.57,.12,-.12,H,[[0.15,3.3,'w'],[3.6,8.3,'w'],[8.55,12.4,'w']]);
+W(LOW,'h',0.2,0,12.57,.12,-.12,H,[[0.15,3.3,'F'],[3.6,8.3,'F'],[8.55,12.4,'F']]);
 W(LOW,'v',0,0.2,2.0,.2,-.12,H);W(LOW,'v',3.44,0.2,2.0,.15,-.12,H);W(LOW,'v',12.47,0.2,2.0,.2,-.12,H);
 W(LOW,'h',11.75,4.835,8.135,.15,-.12,H,[[5.7,7.6,'w']]);W(LOW,'v',4.835,10.23,11.75,.15,-.12,H);W(LOW,'v',8.135,10.23,11.75,.15,-.12,H);
 W(LOW,'h',11.12,8.135,10.49,.15,-.12,1.0);W(LOW,'v',10.49,9.8,11.12,.15,-.12,1.0);
