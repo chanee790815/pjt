@@ -27,7 +27,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 14px}
 .tg[aria-pressed=true]{border-color:var(--wood);box-shadow:inset 0 0 0 1px var(--wood)}
 button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .lbl{font-size:13px;color:var(--mute)}
-.stage{position:relative;height:min(76vh,780px);min-height:440px;background:radial-gradient(120% 90% at 50% 30%,light-dark(#fbfaf8,#24282c),var(--stage))}
+.stage{position:relative;height:min(88vh,1000px);min-height:520px;background:radial-gradient(120% 90% at 50% 30%,light-dark(#fbfaf8,#24282c),var(--stage))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;background:rgba(255,255,255,.93);color:#17191c;border-radius:6px;padding:3px 8px;font-size:12.5px;line-height:1.25;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2);will-change:transform}
@@ -38,7 +38,8 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .sim .row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.sim .lux{font-size:22px;font-weight:700}.sim .meter{height:8px;border-radius:4px;background:#e6e2da;overflow:hidden;margin:4px 0 2px}.sim .meter i{display:block;height:100%;background:#c48a3a}
 .sim small{color:#666}.sim button{font:inherit;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid #6e4224;background:#6e4224;color:#fff;cursor:pointer;width:100%;min-height:36px}
 .sim[data-night=true] button{background:#fff;color:#6e4224}
-.stagewrap{position:relative}
+.stagewrap{position:relative;max-width:1440px;margin:0 auto}
+.zoom{position:absolute;right:12px;bottom:50px;z-index:3;display:flex;flex-direction:column;gap:6px}.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#6e4224;font:700 22px/1 sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.zoom button.s{font-size:13px}.stage:fullscreen{height:100vh;max-height:none}
 .sim h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sim .looks button[hidden]{display:none}.sim .looks button{flex:1;width:auto;min-height:34px;padding:2px 6px;background:#fff;color:#6e4224}.sim .lh{display:none}.sim .fin{border-bottom:1px solid #e3ddd3;padding-bottom:6px;margin-bottom:6px}.sim .fin select{flex:1}.sim .looks[hidden],.sim .ctx[hidden],.sim .where[hidden]{display:none}.sim .where{font-weight:700;margin:2px 0 0;color:#6e4224}#rooms button{flex:1 1 30%}#rooms button[aria-pressed=true]{background:#6e4224;color:#fff}.sim[data-night=true] .lh{display:block}
 .sim .fold{width:auto;min-height:30px;padding:2px 10px;font-size:12px;background:#fff;color:#6e4224}
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
 </div>
 
-<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체 + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
+<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체 + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
 <div class="sim" id="sim" hidden data-night="false"><h4>조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
 <div class="fin"><b>마감재 고르기</b><label>바닥 <select id="fFloor"><option value="stone">라이트 웜그레이 스톤</option><option value="greige">그레이지 스톤</option><option value="gray">쿨그레이 스톤</option><option value="oak">내추럴 오크 우드</option><option value="whiteoak">화이트 오크 우드</option><option value="walnut">월넛 우드</option></select></label><label>벽지 <select id="fWall"><option value="15854819">웜화이트 (LX 82555-01 근사)</option><option value="16250869">퓨어화이트</option><option value="15788248">아이보리</option><option value="15000543">라이트그레이</option><option value="14538443">그레이지</option></select></label><label>방문 <select id="fDoor"><option value="oak">내추럴 오크 (참고 사진)</option><option value="cash">캐시미어 + 웜화이트 문틀</option><option value="greige">라이트 그레이지 (무몰딩·히든 문틀)</option><option value="white">화이트</option><option value="walnut">월넛</option></select></label></div>
 <button id="nightB" type="button">밤 · 집 안 걸어보기</button><button id="dayB" type="button" style="margin-top:6px">낮 · 집 안 걸어보기 (햇빛만)</button><div id="sunBox" hidden><label>계절 <select id="season"><option value="23.44">여름(하지)</option><option value="0" selected>봄·가을</option><option value="-23.44">겨울(동지)</option></select></label><label>시간 <input type="range" id="hour" min="7" max="19" step="0.5" value="15" style="flex:1"> <b id="hourV">15:00</b></label><small id="sunT"></small></div><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
@@ -183,8 +184,9 @@ const sun=new THREE.DirectionalLight(0xfff4e6,.78);
 sun.position.set(-7,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.bias=-.0006;
 scene.add(sun);
-// 남서향: 앞 발코니(모형 +z)가 남서쪽. 위도 약 37.5°(인천). 계절(태양 적위)·시간(태양시)으로 해 위치 계산
-function sunPos(decl,hour){const r=Math.PI/180,ph=37.5*r,dl=decl*r,H=15*(hour-12)*r;const sh=Math.sin(ph)*Math.sin(dl)+Math.cos(ph)*Math.cos(dl)*Math.cos(H),h=Math.asin(sh);let cA=(sh*Math.sin(ph)-Math.sin(dl))/(Math.cos(h)*Math.cos(ph));cA=Math.max(-1,Math.min(1,cA));const A=Math.acos(cA)*(H<0?-1:1);const S=new THREE.Vector3(Math.SQRT1_2,0,Math.SQRT1_2),W=new THREE.Vector3(-Math.SQRT1_2,0,Math.SQRT1_2);const v=S.multiplyScalar(Math.cos(h)*Math.cos(A)).add(W.multiplyScalar(Math.cos(h)*Math.sin(A)));v.y=Math.sin(h);return{v:v.normalize(),alt:h/r,az:(180+A/r+360)%360}}
+// 남서향: 앞 발코니(모형 +z)가 남서쪽. 위도 약 37.3°. 계절(태양 적위)·시간(태양시)으로 해 위치 계산
+const FRONT=231; // 지도(정북 위) 기준 앞 발코니 방향: 남서 231°
+function sunPos(decl,hour){const r=Math.PI/180,ph=37.3*r,dl=decl*r,H=15*(hour-12)*r;const sh=Math.sin(ph)*Math.sin(dl)+Math.cos(ph)*Math.cos(dl)*Math.cos(H),h=Math.asin(sh);let cA=(sh*Math.sin(ph)-Math.sin(dl))/(Math.cos(h)*Math.cos(ph));cA=Math.max(-1,Math.min(1,cA));const A=Math.acos(cA)*(H<0?-1:1);const fr=FRONT*r,S=new THREE.Vector3(-Math.sin(Math.PI-fr),0,Math.cos(Math.PI-fr)),W=new THREE.Vector3(-Math.sin(1.5*Math.PI-fr),0,Math.cos(1.5*Math.PI-fr));const v=S.multiplyScalar(Math.cos(h)*Math.cos(A)).add(W.multiplyScalar(Math.cos(h)*Math.sin(A)));v.y=Math.sin(h);return{v:v.normalize(),alt:h/r,az:(180+A/r+360)%360}}
 {const p0=sunPos(0,15);sun.position.copy(p0.v).multiplyScalar(30)}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.16}));
 ground.rotation.x=-Math.PI/2;ground.position.y=-.32;ground.receiveShadow=true;scene.add(ground);
@@ -385,6 +387,11 @@ const gH=sp(DLH),gK=sp(DLK),gP=[[7.2,7.2],[7.2,7.75]].map(([x,y])=>{const L=new 
 const SP={lr:{n:'거실',e:[4.45,4.4],l:[8.3,3.77],A:16.5,rg:[150,300],w:'거실'},kit:{n:'주방',e:[5.95,7.1],l:[6.3,10.2],A:10,rg:[200,300],w:'주방'},hall:{n:'복도',e:[9.2,6.3],l:[4.0,6.3],A:9.2,rg:[75,150],w:'복도'},b1:{n:'안방',e:[11.9,5.0],l:[9.0,2.6],A:13.56,rg:[100,200],w:'침실',lamp:0},b2:{n:'침실-2',e:[2.9,5.0],l:[0.6,2.6],A:11.34,rg:[100,200],w:'침실',lamp:1},b3:{n:'침실-3',e:[9.65,7.45],l:[8.6,9.5],A:8.0,rg:[100,200],w:'침실',lamp:2}};
 let ctx='lr',where='거실',sunMode=false;
 let night=false,saved=null;
+{const zb=(f)=>{if(night){camera.zoom=Math.min(3,Math.max(1,camera.zoom*f));camera.updateProjectionMatrix()}else{const t=controls.target,d=camera.position.distanceTo(t),nd=Math.min(controls.maxDistance,Math.max(controls.minDistance,d/f));camera.position.sub(t).multiplyScalar(nd/d).add(t);controls.update()}};
+document.getElementById('zIn').onclick=()=>zb(1.25);document.getElementById('zOut').onclick=()=>zb(.8);document.getElementById('zRst').onclick=()=>{camera.zoom=1;camera.updateProjectionMatrix()};
+document.getElementById('zFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen()};
+stage.addEventListener('wheel',e=>{if(night){e.preventDefault();e.stopPropagation();zb(e.deltaY<0?1.1:.91)}},{capture:true,passive:false});}
+
 function ctCol(k){const c=new THREE.Color(),w=new THREE.Color(0xffc98e),m=new THREE.Color(0xffeedd),c5=new THREE.Color(0xf2f4ff);return k<=4000?c.copy(w).lerp(m,(k-3000)/1000):c.copy(m).lerp(c5,(k-4000)/1000)}
 function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCol(ct),on=[1,0,3,4,5].map(i=>i?q('c'+i).checked:false),ck=i=>q(i).checked;
  q('dimV').textContent=Math.round(d*100)+'%';q('ctV').textContent=ct+'K';
@@ -401,14 +408,14 @@ function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCo
  gR.forEach(L=>{L.color.copy(col);L.intensity=ck('r1')?k*2.4*d:0})}
 function sunApply(){const de=+q('season').value,hr=+q('hour').value,P=sunPos(de,hr);sun.position.copy(P.v).multiplyScalar(30);const up=P.alt>0;
  q('hourV').textContent=Math.floor(hr)+':'+(hr%1?'30':'00');const nm=['북','북동','동','남동','남','남서','서','북서'][Math.round(P.az/45)%8];
- const rel=((P.az-225+540)%360)-180;q('sunT').textContent=up?`해: ${nm}쪽 ${Math.round(P.az)}° · 고도 ${Math.round(P.alt)}° — `+(Math.abs(rel)<75?'앞 발코니 창(남서향)으로 햇빛이 들어와요':'앞 창 쪽에서 비껴 있어 직사광은 거의 없어요'):'해가 진 시간(또는 아직 안 뜸)';
+ const rel=((P.az-FRONT+540)%360)-180;q('sunT').textContent=up?`해: ${nm}쪽 ${Math.round(P.az)}° · 고도 ${Math.round(P.alt)}° — `+(Math.abs(rel)<75?'앞 발코니 창(남서향)으로 햇빛이 들어와요':'앞 창 쪽에서 비껴 있어 직사광은 거의 없어요'):'해가 진 시간(또는 아직 안 뜸)';
  if(sunMode&&night){sun.intensity=up?Math.min(1.25,.35+P.alt/40):0;sun.color.setHSL(.09,.9,up?Math.min(.93,.72+P.alt/120):.8);scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=up?.3+Math.min(.15,P.alt/250):.08})}}
 // 바닥 빛 웅덩이·발광은 밤(조명 켬) 걷기에서만
 function updPools(){const v=night&&!sunMode;LIT.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=v});glowM.emissiveIntensity=v?1:0}
 function setNight(on,sm){night=on;sunMode=!!(on&&sm);simEl.dataset.night=on;q('nightB').textContent=on?'조감도로 돌아가기':'밤 · 집 안 걸어보기';q('dayB').hidden=on;
  updPools();
  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;sun.color.set(0xfff4e6);stage.style.background=on?(sunMode?'#cfdbe6':'#15161a'):'';if(sunMode)sunApply();
- if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
+ camera.zoom=1;camera.updateProjectionMatrix();if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
   Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
  else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
  q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;CEIL.visible=on;if(!on)setCtx('lr','거실');
