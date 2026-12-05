@@ -403,8 +403,10 @@ function sunApply(){const de=+q('season').value,hr=+q('hour').value,P=sunPos(de,
  q('hourV').textContent=Math.floor(hr)+':'+(hr%1?'30':'00');const nm=['북','북동','동','남동','남','남서','서','북서'][Math.round(P.az/45)%8];
  const rel=((P.az-225+540)%360)-180;q('sunT').textContent=up?`해: ${nm}쪽 ${Math.round(P.az)}° · 고도 ${Math.round(P.alt)}° — `+(Math.abs(rel)<75?'앞 발코니 창(남서향)으로 햇빛이 들어와요':'앞 창 쪽에서 비껴 있어 직사광은 거의 없어요'):'해가 진 시간(또는 아직 안 뜸)';
  if(sunMode&&night){sun.intensity=up?Math.min(1.25,.35+P.alt/40):0;sun.color.setHSL(.09,.9,up?Math.min(.93,.72+P.alt/120):.8);scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=up?.16+Math.min(.12,P.alt/300):.05})}}
+// 바닥 빛 웅덩이·발광은 밤(조명 켬) 걷기에서만
+function updPools(){const v=night&&!sunMode;LIT.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=v});glowM.emissiveIntensity=v?1:0}
 function setNight(on,sm){night=on;sunMode=!!(on&&sm);simEl.dataset.night=on;q('nightB').textContent=on?'조감도로 돌아가기':'밤 · 집 안 걸어보기';q('dayB').hidden=on;
- LIT.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=!sunMode});glowM.emissiveIntensity=sunMode?0:1;
+ updPools();
  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;sun.color.set(0xfff4e6);stage.style.background=on?(sunMode?'#cfdbe6':'#15161a'):'';if(sunMode)sunApply();
  if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
   Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
@@ -428,7 +430,7 @@ q('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b&
   const hits=rc.intersectObjects(LOW.children,true).filter(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.5));if(!hits.length)return;
   const lp=LOW.worldToLocal(hits[0].point.clone());const x=lp.x,y=-lp.z;if(lp.y>.08||x<.2||x>12.4||y<.3||y>11.6)return;walkTo(x,y,null)})}
 function simShow(on){simEl.hidden=!on;if(!on&&night)setNight(false);simCalc()}
-q('nightB').addEventListener('click',()=>setNight(!night));q('dayB').addEventListener('click',()=>setNight(true,true));['season','hour'].forEach(i=>q(i).addEventListener('input',sunApply));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
+updPools();q('nightB').addEventListener('click',()=>setNight(!night));q('dayB').addEventListener('click',()=>setNight(true,true));['season','hour'].forEach(i=>q(i).addEventListener('input',sunApply));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
 if(location.hash==='#plan')setPlan(true);
 
 model.traverse(o=>{if(o.isMesh&&o.material===glass)o.castShadow=false});
