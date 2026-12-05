@@ -311,14 +311,15 @@ Cy(UP,8.2,9.05,.025,U0,3.95,alu,8);B(UP,7.95,8.5,8.9,9.2,2.95,3.75,M(0x2a2b33));
 [[5.0,5.55,.0],[5.6,6.15,.0],[6.2,6.75,.0],[6.8,7.35,.0],[6.8,7.35,.3],[7.4,7.95,.0]].forEach(([a,b,z],i)=>B(UP,a,b,9.45,9.95,U0+z,U0+z+.3,i%2?M(0xdfe3e6):C.wh));
 B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm);
 // 테라스
-const lat=L=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,1);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
-W(UP,'h',.3,8.48,12.47,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',12.47,.3,5.535,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',8.48,.3,4.55,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);
-B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));// 거실 지붕 쪽 가장자리: 스테인리스 난간(현장 사진)
+const lat=(L,Hh)=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,(Hh||.8)/.8);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
+// 라티스 휀스: 바닥 턱(약 120) 위에서 보 밑까지 거의 전체 높이 (현장 사진)
+W(UP,'h',.3,8.48,12.47,.15,U0,U0+.12,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',12.47,.3,5.535,.15,U0,U0+.12,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',8.48,.3,4.55,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);
+B(UP,8.48,12.47,.29,.31,U0+.12,4.42,lat(4,4.42-U0-.12));B(UP,12.46,12.48,.3,5.535,U0+.12,4.42,lat(5.2,4.42-U0-.12));// 거실 지붕 쪽 가장자리: 스테인리스 난간(현장 사진)
 const ssM=M(0xc9cdd1,{metalness:.75,roughness:.28});
 const ssRail=(g,x0,y0,x1,y1,h0,h1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.round(L/.11);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;B(g,x-.008,x+.008,y-.008,y+.008,h0,h1,ssM)}[h0+.08,h1].forEach(h=>B(g,Math.min(x0,x1)-.02,Math.max(x0,x1)+.02,Math.min(y0,y1)-.02,Math.max(y0,y1)+.02,h-.03,h+.01,ssM))};
 ssRail(UP,8.48,.38,8.48,4.5,3.55,4.6);
 // 라티스 위 콘크리트 보 + 기둥 (건물 상부 프레임, 현장 사진)
-{const bm=M(0xb9bcbf);B(UP,8.48,12.62,.15,.5,4.42,4.72,bm);B(UP,12.27,12.62,.15,5.535,4.42,4.72,bm);[[8.48,.15],[10.3,.15],[12.27,.15],[12.27,2.85]].forEach(([x,y])=>B(UP,x,x+.35,y,y+.35,3.55,4.42,bm));}
+{const bm=M(0xb9bcbf);B(UP,8.48,12.62,.15,.5,4.42,4.72,bm);B(UP,12.27,12.62,.15,5.535,4.42,4.72,bm);[[8.48,.15],[10.3,.15],[12.27,.15],[12.27,2.85]].forEach(([x,y])=>B(UP,x,x+.35,y,y+.35,U0,4.42,bm));}
 B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U0+.3,M(0x3c3f44));
 
 
