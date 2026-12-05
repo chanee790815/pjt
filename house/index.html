@@ -327,18 +327,24 @@ B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U
 B(UP,8.6,10.5,4.54,4.56,U0,4.6,glass);B(UP,10.49,10.51,4.55,5.535,U0,4.6,glass);B(UP,8.6,10.5,4.55,5.535,4.6,4.66,M(0xf2f2ef));
 [[8.6,4.55],[9.55,4.55],[10.5,4.55],[10.5,5.5]].forEach(([x,y])=>B(UP,x-.03,x+.03,y-.03,y+.03,U0,4.6,M(0xf2f2ef)));
 
-// 태양광 500W급 2장 (1 kW) (2,094 × 1,134): 테라스 옆 라티스 휀스에 세로로 기대어 설치
-const PU=new THREE.Group();ROOF.add(PU);// 지붕 레이어와 함께 켜기/끄기
-{const pvT=cvs(256,472,(g,w,h)=>{g.fillStyle='#c9ccd0';g.fillRect(0,0,w,h);const cx=6,cy=11,m=8,cw=(w-2*m)/cx,ch=(h-2*m)/cy;for(let i=0;i<cx;i++)for(let j=0;j<cy;j++){const gr=g.createLinearGradient(0,m+j*ch,0,m+(j+1)*ch);gr.addColorStop(0,'#1d2a44');gr.addColorStop(1,'#121a2c');g.fillStyle=gr;g.fillRect(m+i*cw+1.5,m+j*ch+1.5,cw-3,ch-3);g.fillStyle='rgba(150,170,200,.35)';g.fillRect(m+i*cw+1.5,m+j*ch+ch/2-.6,cw-3,1.2)}});pvT.wrapS=pvT.wrapT=THREE.ClampToEdgeWrapping;
- const face=M(0xffffff,{map:pvT,roughness:.25,metalness:.2}),back=M(0xeeeeec),fr=M(0xc9cdd1,{metalness:.7,roughness:.35});
- const L=2.094,Wd=1.134,t=.035,stand=M(0x2b2d31),pv=(cx,cy,ch,w,l,tilt)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,l,t),[fr,fr,fr,fr,face,back]);e.position.set(cx,ch,-cy);e.rotation.x=-Math.PI/2+tilt;e.castShadow=e.receiveShadow=true;PU.add(e);return e};
- // 테라스 옆 라티스 휀스 쪽에 2장을 나란히 붙여 세로로 75°로 바짝 세움 — 바닥 차지 깊이 약 0.55 m (윗단은 가운데 기둥 앞면 x=12.25에 맞춤, 전실 쪽 끝에 정렬) — 보 밑(4.42)에 닿지 않는 최대 각도, 앞면은 남동(약 141°)
- {const ang=75*Math.PI/180,dx=L*Math.cos(ang),dh=L*Math.sin(ang),xT=12.25,hB=U0+.05,xB=xT-dx;
-  [[3.22+Wd/2,'①'],[3.22+Wd*1.5+.02,'②']].forEach(([yc,n])=>{const e=new THREE.Mesh(new THREE.BoxGeometry(t,L,Wd),[back,face,fr,fr,fr,fr]);e.position.set((xB+xT)/2,hB+dh/2,-yc);e.rotation.z=-(Math.PI/2-ang);e.castShadow=e.receiveShadow=true;PU.add(e);
-   B(PU,xB-.12,xB+.02,yc-Wd/2+.05,yc-Wd/2+.15,U0,hB+.04,stand);B(PU,xB-.12,xB+.02,yc+Wd/2-.15,yc+Wd/2-.05,U0,hB+.04,stand);
-});
-  setTimeout(()=>lab(ROOF,'태양광 500W × 2 (1 kW)','옆 휀스에 바짝 세워 · 75° · 바닥 깊이 약 55cm',xB+.3,3.22+Wd/2,U0+1.5),0);}
- B(PU,12.0,12.15,5.2,5.35,U0+.3,U0+.5,M(0x3a3e44));}
+// 태양광: 전부 플렉시블 모듈, 기대지 않고 90° 수직으로 붙임 (지붕 레이어와 함께 켜기/끄기)
+//  · 모두 실내·테라스 쪽에서만 부착 (건물 바깥면 부착 없음)
+//  · 1층 앞창 2곳 안쪽 윗단(유리에서 3cm 띄움): 130W급(1,000×650) × 6 ≈ 780W, 남서
+//  · 다락 뒤 공용 옥상 경계 난간 테라스 쪽: 200W급(1,500×670) × 1, 남서   → 합계 약 1 kW
+const PU=new THREE.Group();ROOF.add(PU);const PL=new THREE.Group();LOW.add(PL);PL.visible=false;
+{const flxT=cvs(512,256,(g,w,h)=>{g.fillStyle='#e9ebee';g.fillRect(0,0,w,h);const cx=8,cy=4,m=6,cw=(w-2*m)/cx,ch=(h-2*m)/cy;for(let i=0;i<cx;i++)for(let j=0;j<cy;j++){g.fillStyle='#121826';g.fillRect(m+i*cw+2,m+j*ch+2,cw-4,ch-4);g.strokeStyle='rgba(170,185,210,.45)';g.lineWidth=1;for(let k=1;k<4;k++){g.beginPath();g.moveTo(m+i*cw+2,m+j*ch+k*ch/4);g.lineTo(m+(i+1)*cw-2,m+j*ch+k*ch/4);g.stroke()}}});flxT.wrapS=flxT.wrapT=THREE.ClampToEdgeWrapping;
+ const face=M(0xffffff,{map:flxT,roughness:.3,metalness:.15}),back=M(0xf2f2f0),T=.004;
+ // ax 'x': 모듈이 x방향으로 놓임(앞뒤 -y/+y 향함), 'y': y방향으로 놓임(-x/+x 향함)
+ const flex=(g,ax,c,a0,a1,h0,h1,dir)=>{const len=a1-a0,hh=h1-h0;let e;
+  if(ax==='x'){e=new THREE.Mesh(new THREE.BoxGeometry(len,hh,T),dir<0?[back,back,back,back,face,back]:[back,back,back,back,back,face]);e.position.set((a0+a1)/2,(h0+h1)/2,-c)}
+  else{e=new THREE.Mesh(new THREE.BoxGeometry(T,hh,len),dir<0?[back,face,back,back,back,back]:[face,back,back,back,back,back]);e.position.set(c,(h0+h1)/2,-(a0+a1)/2)}
+  e.castShadow=e.receiveShadow=true;g.add(e);return e};
+ // 1층 앞창 안쪽 윗단 (창 상단 2.03 m 바로 아래)
+ [[1.725],[10.475]].forEach(([cx])=>{for(let i=-1;i<=1;i++){const x0=cx+i*1.03-.5;flex(PL,'x',.29,x0,x0+1.0,1.31,1.96,-1)}});
+ setTimeout(()=>{lab(PL,'플렉시블 130W × 3','앞창 안쪽 윗단 · 수직 · 남서',10.475,.5,1.65);lab(PL,'플렉시블 130W × 3','앞창 안쪽 윗단 · 수직 · 남서',1.725,.5,1.65)},0);
+ // 다락 뒤 공용 옥상 경계 난간 (테라스 쪽 면)
+ flex(PU,'x',5.565,10.725,12.225,3.05,3.72,-1);
+ setTimeout(()=>lab(ROOF,'플렉시블 200W','뒤 난간 · 수직 · 남서',11.475,5.3,3.95),0);}
 
 // ---------- 지붕 (켜기/끄기) ----------
 Q(ROOF,[[3.49,2.0,2.8],[8.385,2.0,2.8],[8.385,3.7675,3.5],[3.49,3.7675,3.5]],roofM);Q(ROOF,[[3.49,3.7675,3.5],[8.385,3.7675,3.5],[8.385,5.535,2.8],[3.49,5.535,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.3],[8.385,2.0,2.3],[8.385,2.0,2.8],[3.49,2.0,2.8]],roofM);Q(ROOF,[[3.49,5.535,2.3],[8.385,5.535,2.3],[8.385,5.535,2.8],[3.49,5.535,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.3],[3.49,5.535,2.3],[3.49,5.535,2.8],[3.49,2.0,2.8]],roofM);Q(ROOF,[[8.385,2.0,2.3],[8.385,5.535,2.3],[8.385,5.535,2.8],[8.385,2.0,2.8]],roofM);Q(ROOF,[[3.49,2.0,2.8],[3.49,5.535,2.8],[3.49,3.7675,3.5],[3.49,3.7675,3.5]],roofM);Q(ROOF,[[8.385,2.0,2.8],[8.385,5.535,2.8],[8.385,3.7675,3.5],[8.385,3.7675,3.5]],roofM);Q(ROOF,[[3.39,.2,2.3],[8.48,.2,2.3],[8.48,2.0,2.3],[3.39,2.0,2.3]],roofM);
@@ -470,9 +476,9 @@ let ceilA=.3;function ceilLook(){const w=night;CEIL.visible=w||ceilA>0;CEIL.trav
 function setNight(on,sm){night=on;sunMode=!!(on&&sm);simEl.dataset.night=on;q('nightB').textContent=on?'조감도로 돌아가기':'밤 · 집 안 걸어보기';q('dayB').hidden=on;
  updPools();
  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;sun.color.set(0xfff4e6);stage.style.background=on?(sunMode?'#cfdbe6':'#15161a'):'';if(sunMode)sunApply();
- camera.zoom=1;camera.updateProjectionMatrix();if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
+ camera.zoom=1;camera.updateProjectionMatrix();if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;PL.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
   Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
- else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
+ else{if(saved){ROOF.visible=saved.roof;PL.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
  q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;ceilLook();cityLook();if(!on)setCtx('lr','거실');
  simCalc()}
 const EYE=[4.45,1.35,-4.4],LOOK={tv:[8.3,1.5,-3.77],ceil:[6.4,3.3,-3.77],win:[6.2,2.05,-1.0],hall:[6.2,1.5,-6.6],sofa:[3.5,1.0,-3.9]};
@@ -526,7 +532,7 @@ function setMode(v){LOW.visible=v!=='upper';UP.visible=v!=='lower';upTarget=v===
 document.getElementById('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.v);try{localStorage.setItem('housemode',b.dataset.v)}catch(_){}}});
 document.getElementById('cam').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goCam(b.dataset.v)});
 const tog=(id,f)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f(on)})};
-tog('roofT',on=>{ROOF.visible=on});tog('labT',on=>{showLabs=on});
+tog('roofT',on=>{ROOF.visible=on;PL.visible=on});tog('labT',on=>{showLabs=on});
 tog('mirT',on=>{pivot.scale.x=on?-1:1});pivot.scale.x=-1;
 cardsEl.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const o=ROOMS[+c.dataset.i];if(o.g==='U'&&!UP.visible)setMode('whole');if(o.g==='L'&&!LOW.visible)setMode('lower');if(o.g==='L'&&UP.visible&&upTarget===0)setMode('explode');
  focusI=o.li;labs.forEach((l,i)=>l.d.classList.toggle('on',i===focusI));
