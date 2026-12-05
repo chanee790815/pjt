@@ -442,7 +442,7 @@ function setNight(on,sm){night=on;sunMode=!!(on&&sm);simEl.dataset.night=on;q('n
  camera.zoom=1;camera.updateProjectionMatrix();if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
   Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
  else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
- q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;ceilLook();if(!on)setCtx('lr','거실');
+ q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;ceilLook();cityLook();if(!on)setCtx('lr','거실');
  simCalc()}
 const EYE=[4.45,1.35,-4.4],LOOK={tv:[8.3,1.5,-3.77],ceil:[6.4,3.3,-3.77],win:[6.2,2.05,-1.0],hall:[6.2,1.5,-6.6],sofa:[3.5,1.0,-3.9]};
 function look(k){if(k==='ceil'&&ctx!=='lr'){const p=camera.position.clone(),o=SP[ctx],aim=o&&o.lamp!=null?RLAMP[o.lamp]:ctx==='kit'?[6.4,9.1]:ctx==='hall'?[6.2,6.2]:null;let f;if(aim){f=LOW.localToWorld(new THREE.Vector3(aim[0],2.3,-aim[1])).sub(p)}else{f=controls.target.clone().sub(p);f.y=0;f.normalize().multiplyScalar(.3);f.y=1}anim={p,t:p.clone().add(f.normalize().multiplyScalar(.25))};return}const e=new THREE.Vector3(...EYE),d=new THREE.Vector3(...LOOK[k]).sub(e).normalize().multiplyScalar(.25);anim={p:LOW.localToWorld(e.clone()),t:LOW.localToWorld(e.clone().add(d))}}
@@ -467,11 +467,25 @@ if(location.hash==='#plan')setPlan(true);
 model.traverse(o=>{if(o.isMesh&&o.material===glass)o.castShadow=false});
 // 보이지 않는 그림자용 지붕판: 지붕을 걷어낸 조감도에서도 햇빛은 창문으로만 들어오게
 {const lid=new THREE.Mesh(new THREE.BoxGeometry(12.9,.06,11.9),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));lid.position.set(6.285,2.34,-5.95);lid.castShadow=true;lid.receiveShadow=false;lid.userData.shadowOnly=true;LOW.add(lid)}
+
+// ---------- 14층: 바깥 풍경 (집 안 걷기에서만) — 1층 바닥이 지상 약 36 m(13개 층 × 2.8 m) ----------
+const FLOOR_Z=-13*2.8;const CITY=new THREE.Group();CITY.visible=false;scene.add(CITY);
+const facT=cvs(256,256,(g,w,h)=>{g.fillStyle='#e9e7e2';g.fillRect(0,0,w,h);for(let r=0;r<8;r++){g.fillStyle='#c9cdd2';g.fillRect(0,r*32+30,w,2);for(let c=0;c<4;c++){g.fillStyle=Math.random()<.25?'#f2d9a6':'#7d8894';g.fillRect(c*64+10,r*32+9,44,16)}}});
+const facE=cvs(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<4;c++)if(Math.random()<.35){g.fillStyle='#ffd9a0';g.fillRect(c*64+10,r*32+9,44,16)}});
+const cityM=[];
+const blk=(x,z,wd,dp,fl,rot)=>{const H2=fl*2.8,t=facT.clone(),e=facE.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(wd/6,fl/8);e.repeat.copy(t.repeat);const m=new THREE.MeshStandardMaterial({map:t,emissiveMap:e,emissive:0x000000,roughness:.9});cityM.push(m);const b=new THREE.Mesh(new THREE.BoxGeometry(wd,H2,dp),[m,m,new THREE.MeshStandardMaterial({color:0xb7b9bc}),m,m,m]);b.position.set(x,FLOOR_Z+H2/2,z);b.rotation.y=rot||0;CITY.add(b)};
+// 우리 동(아래 13개 층) + 같은 단지 다른 동들(15~20층), 먼 곳 아파트
+blk(0,0,13.2,12.4,13);CITY.children[0].scale.y=(-FLOOR_Z-.4)/(-FLOOR_Z);CITY.children[0].position.y=FLOOR_Z+(-FLOOR_Z-.4)/2;
+[[-36,-8,28,13,14],[-40,58,30,13,15],[42,62,26,13,15],[40,-4,24,13,14],[4,-44,32,13,15],[-80,100,34,14,16],[85,112,30,14,16],[-100,20,36,14,13],[100,14,34,14,14],[10,150,44,14,18],[-72,-64,30,14,15],[72,-66,30,14,15],[-150,140,40,14,20],[150,150,40,14,19]].forEach(([x,z,w,d,f])=>blk(x,z,w,d,f));
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(420,420),new THREE.MeshStandardMaterial({color:0x8d9488,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=FLOOR_Z-.05;gnd.receiveShadow=false;CITY.add(gnd);
+[[0,26,140,9],[-20,0,8,160]].forEach(([x,z,w,d])=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({color:0x5d6166,roughness:1}));r.rotation.x=-Math.PI/2;r.position.set(x,FLOOR_Z,z);CITY.add(r)});
+const skyDay=new THREE.Color(0xcfdbe6),skyNight=new THREE.Color(0x141a26);
+function cityLook(){CITY.visible=night;ground.visible=!night;if(night){const sc=sunMode?skyDay:skyNight;scene.background=sc;scene.fog=new THREE.Fog(sc,40,190);cityM.forEach(m=>{m.emissive.set(sunMode?0x000000:0x8a6a3a);m.color.set(sunMode?0xffffff:0x1a1e26)});gnd.material.color.set(sunMode?0x8d9488:0x15181c)}else{scene.background=null;scene.fog=null}}
 // ---------- 이름표 ----------
 const labs=[],tmp=new THREE.Vector3();
 function lab(g,t,s,x,y,h,cls){const o=new THREE.Object3D();o.position.set(x,h,-y);g.add(o);const d=document.createElement('div');d.className='lab '+(cls||'');d.innerHTML=`<b>${t}</b>${s?`<span>${s}</span>`:''}`;labelsEl.appendChild(d);labs.push({o,d});return labs.length-1}
 ROOMS.forEach(o=>{const[x0,x1,y0,y1]=o.r,a=o.a||((x1-x0)*(y1-y0));o.li=lab(o.g==='U'?UP:LOW,o.n,a<4.5?'':`${a.toFixed(1)}㎡ · ${(a/3.3058).toFixed(1)}평`,(x0+x1)/2,(y0+y1)/2,(o.h||0)+.15)});
-lab(LOW,'남 · 앞 발코니','',6.3,-.9,0,'dir');lab(LOW,'엘리베이터 홀 쪽','',.4,7.6,0,'dir');lab(ROOF,'공용 옥상 (아파트)','',11.54,7.8,2.75,'dir');
+lab(LOW,'남 · 앞 발코니','',6.3,-.9,0,'dir');lab(LOW,'엘리베이터 홀 쪽','',.4,7.6,0,'dir');lab(LOW,'14층 · 지상 약 36 m','',11.5,-.9,0,'dir');lab(ROOF,'공용 옥상 (아파트)','',11.54,7.8,2.75,'dir');
 
 // ---------- 보기 상태 ----------
 let upTarget=3.4,showLabs=true,anim=null,focusI=-1;
