@@ -301,7 +301,7 @@ B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm);
 // 테라스
 const lat=L=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,1);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
 W(UP,'h',.3,8.48,12.47,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',12.47,.3,5.535,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',8.48,.3,4.55,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);
-B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));
+B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));B(UP,8.47,8.49,.3,4.55,3.55,4.35,lat(4.25));B(UP,8.44,8.52,4.5,4.58,3.55,4.35,conc);
 B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U0+.3,M(0x3c3f44));
 [1.8,2.6,3.4].forEach(y=>{B(UP,11.75,12.3,y,y+.6,U0,U0+.35,C.wh);B(UP,11.8,12.25,y+.05,y+.55,U0+.35,U0+.5,C.gr)});
 Cy(UP,11.95,4.6,.2,U0,U0+.4,M(0xb77a5a));const tr=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x8a5a52));tr.scale.set(.8,1,.8);tr.position.set(11.95,U0+1.3,-4.6);tr.castShadow=true;UP.add(tr);
