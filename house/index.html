@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .sim .row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.sim .lux{font-size:22px;font-weight:700}.sim .meter{height:8px;border-radius:4px;background:#e6e2da;overflow:hidden;margin:4px 0 2px}.sim .meter i{display:block;height:100%;background:#c48a3a}
 .sim small{color:#666}.sim button{font:inherit;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid #6e4224;background:#6e4224;color:#fff;cursor:pointer;width:100%;min-height:36px}
 .sim[data-night=true] button{background:#fff;color:#6e4224}
+.ceilR{display:inline-flex;align-items:center;gap:6px;font:500 14px 'Noto Sans KR',sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px}.ceilR input{width:110px}.ceilR span{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--mute)}
 .stagewrap{position:relative;max-width:1440px;margin:0 auto}
 .zoom{position:absolute;right:12px;bottom:50px;z-index:3;display:flex;flex-direction:column;gap:6px}.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#6e4224;font:700 22px/1 sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.zoom button.s{font-size:13px}.stage:fullscreen{height:100vh;max-height:none}
 .sim h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -81,7 +82,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <div class="seg" id="mode"><button data-v="explode" aria-pressed="true">층 분리</button><button data-v="whole" aria-pressed="false">합쳐서</button><button data-v="lower" aria-pressed="false">1층</button><button data-v="upper" aria-pressed="false">다락·테라스</button></div>
 <span class="lbl">시점</span>
 <div class="seg" id="cam"><button data-v="aerial">조감</button><button data-v="front">남측 정면</button><button data-v="top">평면</button></div>
-<button class="tg" id="roofT" aria-pressed="false">지붕</button>
+<button class="tg" id="roofT" aria-pressed="false">지붕</button><label class="ceilR" title="조감도에서 천장면 투명도 (0 = 숨김)">천장 <input type="range" id="ceilR" min="0" max="100" step="5" value="30" aria-label="천장 불투명도"><span id="ceilV">30%</span></label>
 <button class="tg" id="labT" aria-pressed="true">이름표</button>
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
 </div>
@@ -433,13 +434,15 @@ function sunApply(){const de=+q('season').value,hr=+q('hour').value,P=sunPos(de,
  if(sunMode&&night){sun.intensity=up?Math.min(1.25,.35+P.alt/40):0;sun.color.setHSL(.09,.9,up?Math.min(.93,.72+P.alt/120):.8);scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=up?.3+Math.min(.15,P.alt/250):.08})}}
 // 바닥 빛 웅덩이·발광은 밤(조명 켬) 걷기에서만
 function updPools(){const v=night&&!sunMode;LIT.traverse(o=>{if(o.isMesh&&o.geometry.type==='CircleGeometry')o.visible=v});glowM.emissiveIntensity=v?1:0}
+let ceilA=.3;function ceilLook(){const w=night;CEIL.visible=w||ceilA>0;CEIL.traverse(o=>{if(!o.isMesh)return;o.castShadow=w||ceilA>=1;const m=o.material,op=w?1:ceilA;m.transparent=op<1;m.opacity=op;m.depthWrite=op>=1;m.needsUpdate=true})}
+{const r=document.getElementById('ceilR'),v=document.getElementById('ceilV');try{const sv=localStorage.getItem('houseCeil');if(sv!==null)r.value=sv}catch(_){}const up=()=>{ceilA=r.value/100;v.textContent=r.value==0?'숨김':r.value+'%';try{localStorage.setItem('houseCeil',r.value)}catch(_){}ceilLook()};r.addEventListener('input',up);up();}
 function setNight(on,sm){night=on;sunMode=!!(on&&sm);simEl.dataset.night=on;q('nightB').textContent=on?'조감도로 돌아가기':'밤 · 집 안 걸어보기';q('dayB').hidden=on;
  updPools();
  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=on?.05:.72});sun.intensity=on?0:.78;sun.color.set(0xfff4e6);stage.style.background=on?(sunMode?'#cfdbe6':'#15161a'):'';if(sunMode)sunApply();
  camera.zoom=1;camera.updateProjectionMatrix();if(on){saved={roof:ROOF.visible,labs:showLabs};setMode('whole');ROOF.visible=true;q('roofT').setAttribute('aria-pressed',true);showLabs=false;controls.minDistance=.05;
   Object.assign(controls,{minDistance:.05,maxPolarAngle:Math.PI-.02,minPolarAngle:.02,enableZoom:false,enablePan:false,rotateSpeed:-.45});goRoom('lr')}
  else{if(saved){ROOF.visible=saved.roof;q('roofT').setAttribute('aria-pressed',saved.roof);showLabs=saved.labs}Object.assign(controls,{minDistance:3,maxPolarAngle:Math.PI*.495,minPolarAngle:0,enableZoom:true,enablePan:true,rotateSpeed:1});setMode('explode');goCam('aerial')}
- q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;CEIL.visible=on;if(!on)setCtx('lr','거실');
+ q('looks').hidden=!on;q('rooms').hidden=!on;q('where').hidden=!on;ceilLook();if(!on)setCtx('lr','거실');
  simCalc()}
 const EYE=[4.45,1.35,-4.4],LOOK={tv:[8.3,1.5,-3.77],ceil:[6.4,3.3,-3.77],win:[6.2,2.05,-1.0],hall:[6.2,1.5,-6.6],sofa:[3.5,1.0,-3.9]};
 function look(k){if(k==='ceil'&&ctx!=='lr'){const p=camera.position.clone(),o=SP[ctx],aim=o&&o.lamp!=null?RLAMP[o.lamp]:ctx==='kit'?[6.4,9.1]:ctx==='hall'?[6.2,6.2]:null;let f;if(aim){f=LOW.localToWorld(new THREE.Vector3(aim[0],2.3,-aim[1])).sub(p)}else{f=controls.target.clone().sub(p);f.y=0;f.normalize().multiplyScalar(.3);f.y=1}anim={p,t:p.clone().add(f.normalize().multiplyScalar(.25))};return}const e=new THREE.Vector3(...EYE),d=new THREE.Vector3(...LOOK[k]).sub(e).normalize().multiplyScalar(.25);anim={p:LOW.localToWorld(e.clone()),t:LOW.localToWorld(e.clone().add(d))}}
