@@ -324,11 +324,12 @@ Q(ROOF,[[4.33,7.6,4.98],[10.6,7.6,4.98],[10.6,10.6,2.9],[4.33,10.6,2.9]],roofM);
 const hs=y=>4.98-(y-7.6)*(2.08/3)+.03;Q(ROOF,[[5.0,8.0,hs(8.0)],[6.7,8.0,hs(8.0)],[6.7,9.0,hs(9.0)],[5.0,9.0,hs(9.0)]],M(0xcfe3ef,{side:THREE.DoubleSide,roughness:.2}));
 // 침실-2·욕실-1·현관 위: 평슬라브 지붕(항공사진·현장 확인) — 방수 마감 슬라브, 둘레 파라펫
 {const sl=M(0xa7aaad,{roughness:.95});B(ROOF,-.1,3.39,.2,5.8,2.3,2.6,sl);B(ROOF,-.1,4.5,5.8,9.4,2.3,2.6,sl);B(ROOF,3.39,4.5,5.535,5.8,2.3,2.6,sl);}
-// 다락 옆(침실-3·욕실-2 위) 평슬라브 — 아파트 공용 옥상과는 파라펫 + 철제 난간으로 분리
-{const sl=M(0xa7aaad,{roughness:.95}),pM=M(0xf1efea),rM=M(0x2e3134,{metalness:.5,roughness:.4});B(ROOF,10.505,12.57,5.535,10.0,2.3,2.6,sl);
+// 다락 옆(침실-3·욕실-2 위) 평슬라브 = 아파트 공용 공간 (우리집 아님)
+{const sl=M(0xc9c7c0,{roughness:.95}),pM=M(0xf1efea),rM=M(0x2e3134,{metalness:.5,roughness:.4});B(ROOF,10.505,12.57,5.535,10.0,2.3,2.6,sl);
 B(ROOF,12.57,12.72,5.535,10.15,2.3,2.95,pM);B(ROOF,10.505,12.57,10.0,10.15,2.3,2.95,pM);
 const rl=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.round(L/.12);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;B(ROOF,x-.01,x+.01,y-.01,y+.01,2.95,3.75,rM)}B(ROOF,Math.min(x0,x1)-.025,Math.max(x0,x1)+.025,Math.min(y0,y1)-.025,Math.max(y0,y1)+.025,3.75,3.79,rM)};
-rl(12.645,5.535,12.645,10.075);rl(10.505,10.075,12.645,10.075);}
+// 이 슬라브는 아파트 공용 공간: 우리집 테라스와는 파라펫 + 철제 난간으로 분리
+B(ROOF,10.505,12.57,5.535,5.65,2.6,2.95,pM);rl(10.55,5.59,12.6,5.59);}
 
 // ---------- 계획안: 장판 2.7T · 실크 도배 · 거실 실링팬 + 다운라이트 ----------
 const LIT=new THREE.Group();LOW.add(LIT);LIT.visible=false;
@@ -462,7 +463,7 @@ model.traverse(o=>{if(o.isMesh&&o.material===glass)o.castShadow=false});
 const labs=[],tmp=new THREE.Vector3();
 function lab(g,t,s,x,y,h,cls){const o=new THREE.Object3D();o.position.set(x,h,-y);g.add(o);const d=document.createElement('div');d.className='lab '+(cls||'');d.innerHTML=`<b>${t}</b>${s?`<span>${s}</span>`:''}`;labelsEl.appendChild(d);labs.push({o,d});return labs.length-1}
 ROOMS.forEach(o=>{const[x0,x1,y0,y1]=o.r,a=o.a||((x1-x0)*(y1-y0));o.li=lab(o.g==='U'?UP:LOW,o.n,a<4.5?'':`${a.toFixed(1)}㎡ · ${(a/3.3058).toFixed(1)}평`,(x0+x1)/2,(y0+y1)/2,(o.h||0)+.15)});
-lab(LOW,'남 · 앞 발코니','',6.3,-.9,0,'dir');lab(LOW,'엘리베이터 홀 쪽','',.4,7.6,0,'dir');
+lab(LOW,'남 · 앞 발코니','',6.3,-.9,0,'dir');lab(LOW,'엘리베이터 홀 쪽','',.4,7.6,0,'dir');lab(ROOF,'공용 옥상 (아파트)','',11.54,7.8,2.75,'dir');
 
 // ---------- 보기 상태 ----------
 let upTarget=3.4,showLabs=true,anim=null,focusI=-1;
