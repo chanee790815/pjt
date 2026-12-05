@@ -327,17 +327,17 @@ B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U
 B(UP,8.6,10.5,4.54,4.56,U0,4.6,glass);B(UP,10.49,10.51,4.55,5.535,U0,4.6,glass);B(UP,8.6,10.5,4.55,5.535,4.6,4.66,M(0xf2f2ef));
 [[8.6,4.55],[9.55,4.55],[10.5,4.55],[10.5,5.5]].forEach(([x,y])=>B(UP,x-.03,x+.03,y-.03,y+.03,U0,4.6,M(0xf2f2ef)));
 
-// 태양광 500W급 3장 (2,094 × 1,134): 테라스 옆 라티스 휀스에 세로로 기대어 설치
+// 태양광 500W급 2장 (1 kW) (2,094 × 1,134): 테라스 옆 라티스 휀스에 세로로 기대어 설치
 const PU=new THREE.Group();ROOF.add(PU);// 지붕 레이어와 함께 켜기/끄기
 {const pvT=cvs(256,472,(g,w,h)=>{g.fillStyle='#c9ccd0';g.fillRect(0,0,w,h);const cx=6,cy=11,m=8,cw=(w-2*m)/cx,ch=(h-2*m)/cy;for(let i=0;i<cx;i++)for(let j=0;j<cy;j++){const gr=g.createLinearGradient(0,m+j*ch,0,m+(j+1)*ch);gr.addColorStop(0,'#1d2a44');gr.addColorStop(1,'#121a2c');g.fillStyle=gr;g.fillRect(m+i*cw+1.5,m+j*ch+1.5,cw-3,ch-3);g.fillStyle='rgba(150,170,200,.35)';g.fillRect(m+i*cw+1.5,m+j*ch+ch/2-.6,cw-3,1.2)}});pvT.wrapS=pvT.wrapT=THREE.ClampToEdgeWrapping;
  const face=M(0xffffff,{map:pvT,roughness:.25,metalness:.2}),back=M(0xeeeeec),fr=M(0xc9cdd1,{metalness:.7,roughness:.35});
  const L=2.094,Wd=1.134,t=.035,stand=M(0x2b2d31),pv=(cx,cy,ch,w,l,tilt)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,l,t),[fr,fr,fr,fr,face,back]);e.position.set(cx,ch,-cy);e.rotation.x=-Math.PI/2+tilt;e.castShadow=e.receiveShadow=true;PU.add(e);return e};
- // 테라스 옆 라티스 휀스 쪽에 3장을 나란히 붙여 세로로 기대어 57° (윗단은 가운데 기둥 앞면 x=12.25에 맞춤, 전실 쪽 끝에 정렬) — 보 밑(4.42)에 닿지 않는 최대 각도, 앞면은 남동(약 141°)
- {const ang=57*Math.PI/180,dx=L*Math.cos(ang),dh=L*Math.sin(ang),xT=12.25,hB=U0+.05,xB=xT-dx;
-  [[3.2-Wd/2,'①'],[3.22+Wd/2,'②'],[3.22+Wd*1.5+.02,'③']].forEach(([yc,n])=>{const e=new THREE.Mesh(new THREE.BoxGeometry(t,L,Wd),[back,face,fr,fr,fr,fr]);e.position.set((xB+xT)/2,hB+dh/2,-yc);e.rotation.z=-(Math.PI/2-ang);e.castShadow=e.receiveShadow=true;PU.add(e);
+ // 테라스 옆 라티스 휀스 쪽에 2장을 나란히 붙여 세로로 75°로 바짝 세움 — 바닥 차지 깊이 약 0.55 m (윗단은 가운데 기둥 앞면 x=12.25에 맞춤, 전실 쪽 끝에 정렬) — 보 밑(4.42)에 닿지 않는 최대 각도, 앞면은 남동(약 141°)
+ {const ang=75*Math.PI/180,dx=L*Math.cos(ang),dh=L*Math.sin(ang),xT=12.25,hB=U0+.05,xB=xT-dx;
+  [[3.22+Wd/2,'①'],[3.22+Wd*1.5+.02,'②']].forEach(([yc,n])=>{const e=new THREE.Mesh(new THREE.BoxGeometry(t,L,Wd),[back,face,fr,fr,fr,fr]);e.position.set((xB+xT)/2,hB+dh/2,-yc);e.rotation.z=-(Math.PI/2-ang);e.castShadow=e.receiveShadow=true;PU.add(e);
    B(PU,xB-.12,xB+.02,yc-Wd/2+.05,yc-Wd/2+.15,U0,hB+.04,stand);B(PU,xB-.12,xB+.02,yc+Wd/2-.15,yc+Wd/2-.05,U0,hB+.04,stand);
 });
-  setTimeout(()=>lab(ROOF,'태양광 500W × 3 (1.5 kW)','옆 휀스에 나란히 기대어 · 57° · 남동향',xB+.3,3.22+Wd/2,U0+1.5),0);}
+  setTimeout(()=>lab(ROOF,'태양광 500W × 2 (1 kW)','옆 휀스에 바짝 세워 · 75° · 바닥 깊이 약 55cm',xB+.3,3.22+Wd/2,U0+1.5),0);}
  B(PU,12.0,12.15,5.2,5.35,U0+.3,U0+.5,M(0x3a3e44));}
 
 // ---------- 지붕 (켜기/끄기) ----------
