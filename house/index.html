@@ -203,7 +203,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function wood(h,s,l,k){return cvs(512,512,(g,w)=>{for(let r=0;r<8;r++){let x=-rnd(0,220);while(x<w){const len=rnd(200,420),L=l+rnd(-k,k);g.fillStyle=`hsl(${h},${s}%,${L}%)`;g.fillRect(x,r*64,len,64);for(let j=0;j<7;j++){const yy=r*64+rnd(4,60);g.strokeStyle=`hsla(${h},${s}%,${L-14}%,.3)`;g.lineWidth=rnd(.6,1.6);g.beginPath();g.moveTo(x,yy);g.bezierCurveTo(x+len*.3,yy+rnd(-6,6),x+len*.7,yy+rnd(-6,6),x+len,yy);g.stroke()}if(Math.random()<.45){g.fillStyle=`hsla(${h},${s}%,${L-24}%,.55)`;g.beginPath();g.ellipse(x+rnd(20,len-20),r*64+rnd(18,46),rnd(5,10),rnd(2,4),0,0,7);g.fill()}g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,r*64,2,64);x+=len}g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,r*64,w,1.5)}})}
 function tile(c,gr,n){return cvs(256,256,(g,w)=>{const s=w/n;g.fillStyle=gr;g.fillRect(0,0,w,w);for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=c;g.globalAlpha=rnd(.86,1);g.fillRect(i*s+2,j*s+2,s-4,s-4)}g.globalAlpha=1})}
 const brickT=cvs(512,256,(g,w,h)=>{g.fillStyle='#d9d4cb';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let i=-1;i<6;i++){const x=i*96+(r%2)*48;g.fillStyle=`hsl(40,12%,${rnd(93,97)}%)`;g.fillRect(x+3,r*32+3,90,26)}});brickT.repeat.set(3.3/1.9,1.12/.95);
-const latT=cvs(256,256,(g,w)=>{g.clearRect(0,0,w,w);g.strokeStyle='#2c2f33';g.lineWidth=7;for(let i=-4;i<8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+w,w);g.stroke();g.beginPath();g.moveTo(i*64+w,0);g.lineTo(i*64,w);g.stroke()}g.lineWidth=14;g.strokeRect(0,0,w,w)});
+const latT=cvs(256,256,(g,w)=>{g.clearRect(0,0,w,w);g.strokeStyle='#3b2a1f';g.lineWidth=7;for(let i=-4;i<8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+w,w);g.stroke();g.beginPath();g.moveTo(i*64+w,0);g.lineTo(i*64,w);g.stroke()}g.lineWidth=14;g.strokeRect(0,0,w,w)});
 const T={dark:wood(24,40,24,5),light:wood(36,12,80,4),attic:wood(30,42,42,6),tileB:tile('#a66a43','#d8c8b4',4),tileW:tile('#eeeeea','#c9c9c4',5),tileG:tile('#cfd0cc','#b4b5b0',4),tileE:tile('#d8cdbb','#bfb3a2',3),terr:tile('#b9bec4','#9fa5ac',4)};
 const fm={};const FM=k=>fm[k]||(fm[k]=M(0xffffff,{map:T[k],roughness:.7}));
 const cap=M(0x3a3e44),side=M(0xf3f0ea),sideU=M(0xf7f5f1);
@@ -301,7 +301,12 @@ B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm);
 // 테라스
 const lat=L=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,1);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
 W(UP,'h',.3,8.48,12.47,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',12.47,.3,5.535,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);W(UP,'v',8.48,.3,4.55,.15,U0,3.55,null,[conc,conc,cap,conc,conc,conc]);
-B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));B(UP,8.47,8.49,.3,4.55,3.55,4.35,lat(4.25));B(UP,8.44,8.52,4.5,4.58,3.55,4.35,conc);
+B(UP,8.48,12.47,.29,.31,3.55,4.35,lat(4));B(UP,12.46,12.48,.3,5.535,3.55,4.35,lat(5.2));// 거실 지붕 쪽 가장자리: 스테인리스 난간(현장 사진)
+const ssM=M(0xc9cdd1,{metalness:.75,roughness:.28});
+const ssRail=(g,x0,y0,x1,y1,h0,h1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.round(L/.11);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;B(g,x-.008,x+.008,y-.008,y+.008,h0,h1,ssM)}[h0+.08,h1].forEach(h=>B(g,Math.min(x0,x1)-.02,Math.max(x0,x1)+.02,Math.min(y0,y1)-.02,Math.max(y0,y1)+.02,h-.03,h+.01,ssM))};
+ssRail(UP,8.48,.38,8.48,4.5,3.55,4.6);
+// 라티스 위 콘크리트 보 + 기둥 (건물 상부 프레임, 현장 사진)
+{const bm=M(0xb9bcbf);B(UP,8.48,12.62,.15,.5,4.42,4.72,bm);B(UP,12.27,12.62,.15,5.535,4.42,4.72,bm);[[8.48,.15],[10.3,.15],[12.27,.15],[12.27,2.85]].forEach(([x,y])=>B(UP,x,x+.35,y,y+.35,3.55,4.42,bm));}
 B(UP,8.75,10.75,.65,1.45,U0+.3,U0+.42,M(0xc99a67));B(UP,8.85,10.65,.75,1.35,U0,U0+.3,M(0x3c3f44));
 [1.8,2.6,3.4].forEach(y=>{B(UP,11.75,12.3,y,y+.6,U0,U0+.35,C.wh);B(UP,11.8,12.25,y+.05,y+.55,U0+.35,U0+.5,C.gr)});
 Cy(UP,11.95,4.6,.2,U0,U0+.4,M(0xb77a5a));const tr=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),M(0x8a5a52));tr.scale.set(.8,1,.8);tr.position.set(11.95,U0+1.3,-4.6);tr.castShadow=true;UP.add(tr);
@@ -325,7 +330,7 @@ const hs=y=>4.98-(y-7.6)*(2.08/3)+.03;Q(ROOF,[[5.0,8.0,hs(8.0)],[6.7,8.0,hs(8.0)
 // 침실-2·욕실-1·현관 위: 평슬라브 지붕(항공사진·현장 확인) — 방수 마감 슬라브, 둘레 파라펫
 {const sl=M(0xa7aaad,{roughness:.95});B(ROOF,-.1,3.39,.2,5.8,2.3,2.6,sl);B(ROOF,-.1,4.5,5.8,9.4,2.3,2.6,sl);B(ROOF,3.39,4.5,5.535,5.8,2.3,2.6,sl);}
 // 다락 옆(침실-3·욕실-2 위) 평슬라브 = 아파트 공용 공간 (우리집 아님)
-{const sl=M(0xc9c7c0,{roughness:.95}),pM=M(0xf1efea),rM=M(0x2e3134,{metalness:.5,roughness:.4});B(ROOF,10.505,12.57,5.535,10.0,2.3,2.6,sl);
+{const sl=M(0xc9c7c0,{roughness:.95}),pM=M(0xf1efea),rM=M(0xc9cdd1,{metalness:.75,roughness:.28});B(ROOF,10.505,12.57,5.535,10.0,2.3,2.6,sl);
 B(ROOF,12.57,12.72,5.535,10.15,2.3,2.95,pM);B(ROOF,10.505,12.57,10.0,10.15,2.3,2.95,pM);
 const rl=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.round(L/.12);for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;B(ROOF,x-.01,x+.01,y-.01,y+.01,2.95,3.75,rM)}B(ROOF,Math.min(x0,x1)-.025,Math.max(x0,x1)+.025,Math.min(y0,y1)-.025,Math.max(y0,y1)+.025,3.75,3.79,rM)};
 // 이 슬라브는 아파트 공용 공간: 우리집 테라스와는 파라펫 + 철제 난간으로 분리
