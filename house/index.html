@@ -88,12 +88,12 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
 </div>
 
-<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체(로봇청소기 스테이션 매립) + 냉장고 3대 · 뒷발코니 워시콤보 · 다락 도배 + 홈시어터(100″ 스크린 · 엡손 EF-62 · 낮은 소파 2열 9인)</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
+<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방: 식탁 철거 → 싱크 아일랜드 식탁(스툴 3) + 냉장고장(LG 1도어 3대 빌트인) · 벽쪽 쿡탑 + 로봇청소기 스테이션 매립 · 뒷발코니 워시콤보 · 다락 도배 + 홈시어터(100″ 스크린 · 엡손 EF-62 · 낮은 소파 2열 9인)</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
 <div class="sim" id="sim" hidden data-night="false"><h4>조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
 <div class="fin"><b>마감재 고르기</b><label>바닥 <select id="fFloor"><option value="stone">라이트 웜그레이 스톤</option><option value="greige">그레이지 스톤</option><option value="gray">쿨그레이 스톤</option><option value="oak">내추럴 오크 우드</option><option value="whiteoak">화이트 오크 우드</option><option value="walnut">월넛 우드</option></select></label><label>벽지 <select id="fWall"><option value="15854819">웜화이트 (LX 82555-01 근사)</option><option value="16250869">퓨어화이트</option><option value="15788248">아이보리</option><option value="15000543">라이트그레이</option><option value="14538443">그레이지</option></select></label><label>방문 <select id="fDoor"><option value="oak">내추럴 오크 (참고 사진)</option><option value="cash">캐시미어 + 웜화이트 문틀</option><option value="greige">라이트 그레이지 (무몰딩·히든 문틀)</option><option value="white">화이트</option><option value="walnut">월넛</option></select></label><label>가벽 <select id="fPart" title="주방과 신발장 사이 가벽(기존 원목 패널)"><option value="wall">도배 · 벽지와 같게</option><option value="door">필름 · 방문 색과 같게</option><option value="12884588">필름 · 오크 (주방 하부장과 같게)</option><option value="14077891">필름 · 그레이지</option><option value="15921645">필름 · 화이트</option><option value="12094558">기존 원목 그대로</option></select></label><div class="row doors" role="group" aria-label="방문"><button id="dOpen" aria-pressed="true">방문 열기</button><button id="dShut" aria-pressed="false">방문 닫기</button></div></div>
 <button id="nightB" type="button">밤 · 집 안 걸어보기</button><button id="dayB" type="button" style="margin-top:6px">낮 · 집 안 걸어보기 (햇빛만)</button><div id="sunBox" hidden><label>계절 <select id="season"><option value="23.44">여름(하지)</option><option value="0" selected>봄·가을</option><option value="-23.44">겨울(동지)</option></select></label><label>시간 <input type="range" id="hour" min="7" max="19" step="0.5" value="15" style="flex:1"> <b id="hourV">15:00</b></label><small id="sunT"></small></div><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
 <div class="row looks" id="looks" hidden><button type="button" data-v="ceil">천장</button><button type="button" data-v="tv">TV</button><button type="button" data-v="win">창</button><button type="button" data-v="hall">복도</button></div><small id="lookHint" class="lh">드래그 = 고개 돌리기 · 바닥을 클릭(탭)하면 그 자리로 걸어가요</small>
-<div class="row ctx" data-ctx="kit" hidden><label><input type="checkbox" id="k1" checked>다운라이트 4</label><label><input type="checkbox" id="k2" checked>식탁 펜던트 2</label></div><div class="row ctx" data-ctx="hall" hidden><label><input type="checkbox" id="h1" checked>복도·계단홀 다운라이트 3</label></div><div class="row ctx" data-ctx="bed" hidden><label><input type="checkbox" id="r1" checked>방등 (오스람 스마트 원형 60W)</label></div><div class="row ctx" data-ctx="other" hidden><small>이 공간은 조명 계획 없음(기존 유지)</small></div><div class="row ctx" data-ctx="lr" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
+<div class="row ctx" data-ctx="kit" hidden><label><input type="checkbox" id="k1" checked>다운라이트 4</label><label><input type="checkbox" id="k2" checked>아일랜드 펜던트 2</label></div><div class="row ctx" data-ctx="hall" hidden><label><input type="checkbox" id="h1" checked>복도·계단홀 다운라이트 3</label></div><div class="row ctx" data-ctx="bed" hidden><label><input type="checkbox" id="r1" checked>방등 (오스람 스마트 원형 60W)</label></div><div class="row ctx" data-ctx="other" hidden><small>이 공간은 조명 계획 없음(기존 유지)</small></div><div class="row ctx" data-ctx="lr" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
 <label>밝기 <input type="range" id="dim" min="10" max="100" step="5" value="100" style="flex:1"> <b id="dimV">100%</b></label>
 <label>색온도 <input type="range" id="ct" min="3000" max="5000" step="250" value="4000" style="flex:1"> <b id="ctV">4000K</b></label>
 <div id="luxBox"><div>바닥 평균 밝기(추정) <span class="lux" id="luxV">0</span> lx</div><div class="meter"><i id="luxM"></i></div><small id="luxT">거실 권장 150~300 lx</small></div><small id="simNote">다운라이트: 더쎈 75 mm(3") 24V 12W 디밍·색변환, 각도 조절형 · 광량 약 950 lm 가정</small></div></div>
@@ -267,16 +267,16 @@ K(B(LOW,3.5,4.15,3.2,5.0,0,.42,C.wd));K(B(LOW,3.5,3.63,3.2,5.0,.42,.86,C.wd));K(
 Cy(LOW,3.72,2.38,.17,0,1.85,C.wh);B(LOW,3.5,3.85,2.65,2.95,0,.75,M(0xc63a2f));
 
 // 주방 (안목 3,210 × 3,280: 하부장 860 / 통로 1,600 / 냉장고 750)
-const kLo=M(0x8a6240),kTop=M(0x1f2422);K(B(LOW,4.88,5.5,6.95,10.15,0,.86,kLo));B(LOW,4.88,5.53,6.95,10.15,.86,.9,kTop);B(LOW,4.88,5.23,7.3,10.15,1.45,2.28,M(0xf4f4f2,{roughness:.3}));B(LOW,5.22,5.24,7.4,8.9,1.5,2.0,M(0xcfe0e4,{roughness:.2}));
-B(LOW,4.88,5.3,9.2,9.75,1.35,1.47,alu);B(LOW,5.03,5.4,7.9,8.6,.9,.905,M(0x9aa0a6));B(LOW,5.03,5.4,9.2,9.75,.9,.915,C.bk);
+const kLo=M(0x8a6240),kTop=M(0x1f2422);K(B(LOW,4.88,5.5,6.95,10.15,0,.86,kLo));K(B(LOW,4.88,5.53,6.95,10.15,.86,.9,kTop));K(B(LOW,4.88,5.23,7.3,10.15,1.45,2.28,M(0xf4f4f2,{roughness:.3})));K(B(LOW,5.22,5.24,7.4,8.9,1.5,2.0,M(0xcfe0e4,{roughness:.2})));
+B(LOW,4.88,5.3,9.2,9.75,1.35,1.47,alu);K(B(LOW,5.03,5.4,7.9,8.6,.9,.905,M(0x9aa0a6)));B(LOW,5.03,5.4,9.2,9.75,.9,.915,C.bk);
 // 주방-신발장 사이 가벽(기존 원목 패널) — 계획안에서 살리고 도배/필름으로 톤 맞춤
 const pwM=M(0xb88c5e,{roughness:.7});B(LOW,4.79,4.885,6.86,8.6,0,H,pwM);
 const mosT=cvs(512,256,(g,w,h)=>{g.fillStyle='#e8e3d8';g.fillRect(0,0,w,h);const cl=['#d6cfbf','#b8cec6','#e9e0ad','#c6b196','#f3f0ea','#a69780','#dce5da','#8f8a80'];for(let i=0;i<80;i++){g.fillStyle=cl[i%cl.length];g.fillRect(rnd(0,w),rnd(0,h),rnd(28,90),rnd(18,60))}g.strokeStyle='rgba(55,45,35,.55)';g.lineWidth=1.4;for(let i=0;i<46;i++){g.beginPath();if(i%2){const y=rnd(0,h);g.moveTo(rnd(0,w*.6),y);g.lineTo(rnd(w*.4,w),y)}else{const x=rnd(0,w);g.moveTo(x,rnd(0,h*.6));g.lineTo(x,rnd(h*.4,h))}g.stroke()}});mosT.repeat.set(1.6,1);
 const mosM=M(0xffffff,{map:mosT});B(LOW,8.06,8.085,6.95,10.15,0,H,mosM);
 K(B(LOW,7.45,8.06,9.55,10.15,0,2.25,C.wh));K(B(LOW,7.22,8.06,8.6,9.5,0,1.85,M(0x4b4f55,{roughness:.4,metalness:.3})));K(B(LOW,7.6,8.06,8.05,8.55,0,.85,C.bk));
-B(LOW,6.75,7.65,6.95,8.0,.72,.78,M(0x8a5a2e));[[6.8,7.0],[7.55,7.0],[6.8,7.9],[7.55,7.9]].forEach(([x,y])=>B(LOW,x,x+.07,y,y+.07,0,.72,M(0x8a5a2e)));
-[[6.45,7.2],[6.45,7.8]].forEach(([x,y])=>{B(LOW,x-.2,x+.2,y-.21,y+.21,.44,.49,C.wm);B(LOW,x-.24,x-.18,y-.21,y+.21,.49,1.1,C.wm)});
-[[7.2,7.2],[7.2,7.75]].forEach(([x,y])=>{Cy(LOW,x,y,.006,1.8,H,alu,4);Cy(LOW,x,y,.07,1.52,1.8,M(0xeef3f3,{transparent:true,opacity:.75}))});
+K(B(LOW,6.75,7.65,6.95,8.0,.72,.78,M(0x8a5a2e)));[[6.8,7.0],[7.55,7.0],[6.8,7.9],[7.55,7.9]].forEach(([x,y])=>K(B(LOW,x,x+.07,y,y+.07,0,.72,M(0x8a5a2e))));
+[[6.45,7.2],[6.45,7.8]].forEach(([x,y])=>{K(B(LOW,x-.2,x+.2,y-.21,y+.21,.44,.49,C.wm));K(B(LOW,x-.24,x-.18,y-.21,y+.21,.49,1.1,C.wm))});
+[[7.2,7.2],[7.2,7.75]].forEach(([x,y])=>{K(Cy(LOW,x,y,.006,1.8,H,alu,4));K(Cy(LOW,x,y,.07,1.52,1.8,M(0xeef3f3,{transparent:true,opacity:.75})))});
 // 뒷발코니(보조주방·세탁)
 B(LOW,4.95,5.62,10.33,11.0,-.12,.85,M(0x9ea3a8));B(LOW,4.93,5.25,11.15,11.6,1.1,1.8,C.wh);
 B(LOW,5.75,7.35,11.12,11.67,-.12,.82,M(0xc39a62));B(LOW,5.75,7.38,11.1,11.67,.82,.86,M(0xf1efea));B(LOW,5.9,6.3,11.3,11.6,.86,.9,alu);
@@ -404,7 +404,7 @@ const RLAMP=[[10.43,3.74],[1.75,3.72],[9.115,8.39]];const rlM=M(0xfbfbf8,{emissi
 const PF=new THREE.Group();LIT.add(PF);
 // 로봇청소기 스테이션 싱크대 하부장 매립(싱크볼 옆 · 급배수 연결): 개구부 폭 0.5 m × 높이 0.52 m, 로봇 진입은 주방 통로 쪽
 {const dk=M(0x1b1c1e,{roughness:.6}),stW=M(0xf3f3f1,{roughness:.35}),stB=M(0x2b2d30,{roughness:.4});
-B(PF,4.88,5.5,6.95,8.66,0,.86,kLo);B(PF,4.88,5.5,9.18,10.15,0,.86,kLo);B(PF,4.88,5.5,8.66,9.18,.53,.86,kLo);B(PF,4.88,4.96,8.66,9.18,0,.53,dk);B(PF,4.96,5.5,8.66,8.68,0,.53,dk);B(PF,4.96,5.5,9.16,9.18,0,.53,dk);B(PF,4.96,5.5,8.66,9.18,.51,.53,dk);B(PF,5.0,5.47,8.7,9.14,.0,.48,stW);B(PF,5.468,5.475,8.76,9.08,.22,.44,stB);
+B(PF,4.88,5.5,8.2,8.66,0,.86,kLo);B(PF,4.88,5.5,9.18,10.15,0,.86,kLo);B(PF,4.88,5.5,8.66,9.18,.53,.86,kLo);B(PF,4.88,4.96,8.66,9.18,0,.53,dk);B(PF,4.96,5.5,8.66,8.68,0,.53,dk);B(PF,4.96,5.5,9.16,9.18,0,.53,dk);B(PF,4.96,5.5,8.66,9.18,.51,.53,dk);B(PF,5.0,5.47,8.7,9.14,.0,.48,stW);B(PF,5.468,5.475,8.76,9.08,.22,.44,stB);
 B(PF,5.47,5.62,8.72,9.12,0,.012,stB);
 Cy(PF,5.72,8.92,.175,.012,.1,stW,32);Cy(PF,5.72,8.92,.045,.1,.13,stB,20);
 B(PF,4.9,4.95,8.75,8.79,.08,.5,M(0xbfc5cb,{metalness:.5}));B(PF,4.9,4.95,9.0,9.04,.08,.5,M(0x9aa3ab,{metalness:.5}));}
@@ -434,9 +434,22 @@ sofa(S23,4.85,6.45,5.75,6.65,'n');B(S23,4.85,5.03,5.75,6.43,.42,.62,fab2);B(S23,
 B(PF,5.0,5.95,3.35,4.45,.3,.36,M(0xd9c7a8));
 document.getElementById('sofa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.v==='L';SL.visible=l;S23.visible=!l;
  document.querySelectorAll('#sofa button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-// 주방: 식당쪽 벽에 LG 1도어 냉장고 3대(폭 약 0.6 m씩, 기존 냉장고·전자레인지장·키큰장 철거)
-const frM=M(0xf1efea,{roughness:.18}),hdM=M(0x55585c,{roughness:.3,metalness:.6});[8.28,8.9,9.52].forEach(y=>{B(PF,7.36,8.06,y,y+.6,0,1.86,frM);B(PF,7.35,7.36,y+.015,y+.585,.06,1.84,frM);B(PF,7.31,7.35,y+.05,y+.08,1.0,1.45,hdM)});
-B(PF,7.36,8.06,8.28,10.12,1.86,H,wht);
+// 주방 계획안: 식탁 철거 → 싱크를 옮긴 아일랜드 식탁(스툴 3) + 맞은편 벽 냉장고장(LG 1도어 3대 빌트인, 위 수납장·옆 마감판)
+{const cab=M(0xeceae4,{roughness:.45}),gap=M(0x9c9a94),frM=M(0xdcdad4,{roughness:.22}),hdM=M(0x2f3134,{roughness:.3,metalness:.5});
+ // 냉장고장: 폭 약 1.9 m (냉장고 0.6 × 3 + 옆판), 깊이 0.72 m, 천장까지
+ B(PF,7.36,8.085,8.2,8.27,0,H,cab);B(PF,7.36,8.085,10.11,10.17,0,H,cab);
+ [8.28,8.89,9.5].forEach(y=>{B(PF,7.37,8.06,y,y+.6,0,1.86,frM);B(PF,7.355,7.37,y+.012,y+.588,.04,1.84,frM);B(PF,7.335,7.355,y+.47,y+.5,.85,1.35,hdM)});
+ B(PF,7.36,8.085,8.27,10.11,1.88,H,cab);[8.27,8.89,9.5,10.11].forEach(y=>B(PF,7.355,7.36,y-.004,y+.004,1.88,H,gap));B(PF,7.355,7.36,8.27,10.11,1.866,1.88,gap);
+ // 벽쪽 상판·상부장(아일랜드 뒤부터) — 쿡탑·후드·로봇 스테이션은 그대로
+ B(PF,4.88,5.53,8.2,10.15,.86,.9,kTop);B(PF,4.88,5.23,8.2,10.15,1.45,2.28,cab);
+ // 아일랜드 식탁(싱크 이동): 2.1 × 0.95 m, 하부장 0.65 + 거실 쪽 무릎공간 0.3, 상판 화이트
+ B(PF,4.885,7.0,7.27,7.9,.08,.86,kLo);B(PF,4.95,6.94,7.3,7.87,0,.08,gap);B(PF,4.885,7.05,6.95,7.92,.86,.9,kTop);
+ B(PF,5.55,6.25,7.42,7.8,.885,.905,M(0x9aa0a6,{metalness:.5,roughness:.3}));Cy(PF,5.9,7.84,.018,.9,1.22,alu,12);B(PF,5.885,5.915,7.6,7.85,1.19,1.22,alu);
+ // 스툴 3 (거실 쪽)
+ [5.35,5.95,6.55].forEach(x=>{Cy(PF,x,6.72,.19,.62,.66,M(0xb98a5c,{roughness:.6}),24);Cy(PF,x,6.72,.02,0,.62,M(0x2b2b2e,{metalness:.4}),8);Cy(PF,x,6.72,.16,.0,.02,M(0x2b2b2e,{metalness:.4}),20);Cy(PF,x,6.72,.17,.24,.26,M(0x2b2b2e,{metalness:.4}),20)});
+ // 아일랜드 펜던트 2
+ [[5.5,7.43],[6.4,7.43]].forEach(([x,y])=>{Cy(PF,x,y,.006,1.62,H,alu,4);Cy(PF,x,y,.11,1.5,1.62,M(0xf3efe6,{emissive:0xffe3b0,emissiveIntensity:.35}),24)});
+ setTimeout(()=>{lab(PF,'아일랜드 식탁','싱크 이동 · 2.1 × 0.95 m · 스툴 3',5.95,7.4,1.15);lab(PF,'냉장고장','LG 1도어 3대 빌트인',7.7,9.2,2.0)},0);}
 // 뒷발코니: LG 워시콤보 (약 700×830×990 mm) — 기존 세탁기 자리
 B(PF,7.24,8.07,10.33,11.03,-.12,.87,M(0xd8cfbf,{roughness:.35}));B(PF,7.225,7.24,10.45,10.91,.12,.6,M(0x3a3b3e,{roughness:.2}));
 let jangT=cvs(512,512,(g,w)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const L=78+rnd(-1.5,1.5);g.fillStyle=`hsl(32,10%,${L}%)`;g.fillRect(i*256,j*256,256,256);for(let n=0;n<2600;n++){g.fillStyle=`hsla(32,9%,${L+rnd(-9,7)}%,${rnd(.15,.45)})`;const r=rnd(.6,2.4);g.fillRect(i*256+rnd(0,256),j*256+rnd(0,256),r,r)}for(let n=0;n<10;n++){g.fillStyle=`hsla(30,5%,${L-6}%,.08)`;g.beginPath();g.ellipse(i*256+rnd(0,256),j*256+rnd(0,256),rnd(20,60),rnd(10,30),rnd(0,3),0,7);g.fill()}}g.fillStyle='rgba(120,112,104,.55)';for(const v of[0,256]){g.fillRect(v,0,1.6,w);g.fillRect(0,v,w,1.6)}}),orig={dark:T.dark,light:T.light},silk=new THREE.Color(0xf4f2ee);
@@ -464,7 +477,7 @@ const simEl=document.getElementById('sim'),q=id=>document.getElementById(id);
 const ceil=GH;
 const mk=(x,y,h,kind)=>{let L;if(kind==='spot'){L=new THREE.SpotLight(0xffffff,0,9,Math.PI/3.2,.7,1.6);L.target.position.set(x,0,-y);LIT.add(L.target)}else L=new THREE.PointLight(0xffffff,0,kind==='strip'?4.5:8,1.6);L.position.set(x,h,-y);LIT.add(L);return L};
 const sp=a=>a.map(([x,y])=>mk(x,y,ceil(x,y)-.08,'spot')),g1=sp(DL1),g3=sp(DL3),fanL=mk(fc.x,fc.y,2.55,'pt'),g4=[new THREE.AmbientLight(0xffffff,0)];LIT.add(g4[0]);
-const gH=sp(DLH),gK=sp(DLK),gP=[[7.2,7.2],[7.2,7.75]].map(([x,y])=>{const L=new THREE.PointLight(0xffd8a0,0,3.5,1.6);L.position.set(x,1.45,-y);LIT.add(L);return L}),gR=RLAMP.map(([x,y])=>{const L=new THREE.PointLight(0xffffff,0,7,1.5);L.position.set(x,2.1,-y);LIT.add(L);return L});
+const gH=sp(DLH),gK=sp(DLK),gP=[[5.5,7.43],[6.4,7.43]].map(([x,y])=>{const L=new THREE.PointLight(0xffd8a0,0,3.5,1.6);L.position.set(x,1.45,-y);LIT.add(L);return L}),gR=RLAMP.map(([x,y])=>{const L=new THREE.PointLight(0xffffff,0,7,1.5);L.position.set(x,2.1,-y);LIT.add(L);return L});
 // 방별 시점·조명 정보 (평면 좌표 x,y · 시선 방향)
 const SP={lr:{n:'거실',e:[4.45,4.4],l:[8.3,3.77],A:16.5,rg:[150,300],w:'거실'},kit:{n:'주방',e:[5.95,7.1],l:[6.3,10.2],A:10,rg:[200,300],w:'주방'},hall:{n:'복도',e:[9.2,6.3],l:[4.0,6.3],A:9.2,rg:[75,150],w:'복도'},b1:{n:'안방',e:[11.9,5.0],l:[9.0,2.6],A:13.56,rg:[100,200],w:'침실',lamp:0},b2:{n:'침실-2',e:[2.9,5.0],l:[0.6,2.6],A:11.34,rg:[100,200],w:'침실',lamp:1},b3:{n:'침실-3',e:[9.65,7.45],l:[8.6,9.5],A:8.0,rg:[100,200],w:'침실',lamp:2}};
 let ctx='lr',where='거실',sunMode=false;
