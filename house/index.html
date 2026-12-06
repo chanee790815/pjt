@@ -88,7 +88,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
 </div>
 
-<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체(로봇청소기 스테이션 매립) + 냉장고 3대 · 뒷발코니 워시콤보 · 다락은 도배만</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
+<div class="stagewrap"><div id="planNote" hidden class="pn">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 132 cm + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방 싱크대 교체(로봇청소기 스테이션 매립) + 냉장고 3대 · 뒷발코니 워시콤보 · 다락 도배 + 홈시어터(100″ 스크린 · 엡손 EF-62 · 낮은 소파 2열 9인)</div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
 <div class="sim" id="sim" hidden data-night="false"><h4>조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
 <div class="fin"><b>마감재 고르기</b><label>바닥 <select id="fFloor"><option value="stone">라이트 웜그레이 스톤</option><option value="greige">그레이지 스톤</option><option value="gray">쿨그레이 스톤</option><option value="oak">내추럴 오크 우드</option><option value="whiteoak">화이트 오크 우드</option><option value="walnut">월넛 우드</option></select></label><label>벽지 <select id="fWall"><option value="15854819">웜화이트 (LX 82555-01 근사)</option><option value="16250869">퓨어화이트</option><option value="15788248">아이보리</option><option value="15000543">라이트그레이</option><option value="14538443">그레이지</option></select></label><label>방문 <select id="fDoor"><option value="oak">내추럴 오크 (참고 사진)</option><option value="cash">캐시미어 + 웜화이트 문틀</option><option value="greige">라이트 그레이지 (무몰딩·히든 문틀)</option><option value="white">화이트</option><option value="walnut">월넛</option></select></label><label>가벽 <select id="fPart" title="주방과 신발장 사이 가벽(기존 원목 패널)"><option value="wall">도배 · 벽지와 같게</option><option value="door">필름 · 방문 색과 같게</option><option value="12884588">필름 · 오크 (주방 하부장과 같게)</option><option value="14077891">필름 · 그레이지</option><option value="15921645">필름 · 화이트</option><option value="12094558">기존 원목 그대로</option></select></label><div class="row doors" role="group" aria-label="방문"><button id="dOpen" aria-pressed="true">방문 열기</button><button id="dShut" aria-pressed="false">방문 닫기</button></div></div>
 <button id="nightB" type="button">밤 · 집 안 걸어보기</button><button id="dayB" type="button" style="margin-top:6px">낮 · 집 안 걸어보기 (햇빛만)</button><div id="sunBox" hidden><label>계절 <select id="season"><option value="23.44">여름(하지)</option><option value="0" selected>봄·가을</option><option value="-23.44">겨울(동지)</option></select></label><label>시간 <input type="range" id="hour" min="7" max="19" step="0.5" value="15" style="flex:1"> <b id="hourV">15:00</b></label><small id="sunT"></small></div><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
@@ -102,7 +102,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <div class="figs">
 <div class="fig1"><b>12.6 × 8.4 m</b><span>1층 실내 (발코니 제외, 도면 기준)</span></div>
 <div class="fig1"><b>5.0 × 4.8 m</b><span>거실 · 박공 천장 단차 2.3→2.8, 용마루 약 3.5 m</span></div>
-<div class="fig1"><b>6.1 × 4.8 m</b><span>다락 · 실내 높이는 실측 필요</span></div>
+<div class="fig1"><b>6.1 × 4.8 m</b><span>다락 · 실내 높이 약 1.35~1.9 m (단면도)</span></div>
 <div class="fig1"><b>4.0 × 5.2 m</b><span>테라스 · 유리 전실 포함</span></div>
 </div>
 
@@ -171,7 +171,7 @@ const ROOMS=[
 {n:'발코니-4 (보조주방·세탁)',g:'L',r:[4.88,8.09,10.28,11.7],ph:1,t:'깊이 1.42 m · 통돌이 세탁기 · 린나이 보일러 · 원목 하부장 보조주방(2구 버너) · 김치냉장고 + 상부장 · 흰 폼브릭 · 갈색 타일'},
 {n:'발코니-1',g:'L',r:[3.49,8.385,0.2,2.0],ph:1,t:'갈색 타일 · 흰 폼브릭 벽 · 천장 빨래건조대 · 드럼세탁기 · 목재 샷시'},
 {n:'발코니-2',g:'L',r:[0.1,3.4,0.2,2.0],ph:1,t:'간이화단 턱에 에어컨 실외기 · 목재 샷시 · 갈색 타일'},
-{n:'다락',g:'U',r:[4.43,10.505,5.535,10.36],ph:1,h:2.6,t:'6.075 × 4.825 m · 우드 바닥 · 북측 경사천장과 채광 박스 · 계단 개구부 원목 난간 · 알루미늄 슬라이딩 도어 · 매트리스·행거·수납박스'},
+{n:'다락',g:'U',r:[4.43,10.505,5.535,10.36],ph:1,h:2.6,t:'6.075 × 4.825 m · 우드 바닥 · 실내 높이(단면도) 앞벽 약 1.68 · 용마루 밑 약 1.9 · 오목한 곳 약 1.35 · 뒤쪽 평천장 약 1.6 m · 뒤벽 작은 창 · 계단 개구부 원목 난간 · 알루미늄 슬라이딩 도어 · 매트리스·행거·수납박스'},
 {n:'테라스',g:'U',r:[8.48,12.47,0.3,5.535],ph:1,h:2.6,t:'회색 방수 바닥 · 진회색 라티스 휀스 · 원목 평상 · 유리 전실(갈색 타일)'}
 ];
 const stage=document.getElementById('stage'),msg=document.getElementById('msg'),labelsEl=document.getElementById('labels');
@@ -298,18 +298,41 @@ Cy(LOW,sc.x,sc.y,.05,0,3.5,C.wm,10);B(LOW,9.55,9.95,5.6,5.95,0,.9,C.wh);
 const U0=2.6;
 [[4.43,8.8,5.535,10.36],[8.8,10.505,6.9,10.36],[9.98,10.505,5.535,6.9]].forEach(r=>F(UP,r,U0,'attic',1.6));
 F(UP,[8.48,12.47,.3,5.535],U0,'terr',1.2);B(UP,8.6,10.5,4.55,5.535,U0,U0+.02,FM('tileB'));
-W(UP,'h',5.535,4.43,10.505,.12,U0,4.9,[[8.52,9.32,'d']],wallU);W(UP,'h',10.36,4.43,10.505,.12,U0,3.05,null,wallU);
-const prof=[[5.535,U0],[10.36,U0],[10.36,3.05],[7.6,4.9],[5.535,4.9]];G(UP,4.43,.12,prof,sideU);G(UP,10.505,.12,prof,sideU);
+// 다락 높이(단면도 기준, 바닥 위 실내): 앞벽 약 1.68 · 용마루(앞벽+0.7) 약 1.9 · 오목(앞벽+2.3) 약 1.35 · 뒤쪽 평천장 약 1.6 — 바깥 지붕선은 +0.3
+const AR={yF:5.535,yR:6.235,yV:7.835,yB:10.36,hF:U0+1.68,hR:U0+1.9,hV:U0+1.35,hP:U0+1.6,t:.3};
+W(UP,'h',5.535,4.43,10.505,.12,U0,AR.hF+AR.t,[[8.52,9.32,'d']],wallU);W(UP,'h',10.36,4.43,10.505,.12,U0,AR.hP+AR.t,[[5.9,7.3,'o']],wallU);B(UP,5.9,7.3,10.3,10.42,U0,U0+.85,wallU);B(UP,5.9,7.3,10.3,10.42,U0+1.45,AR.hP+AR.t,wallU);B(UP,5.9,7.3,10.345,10.375,U0+.85,U0+1.45,glass);B(UP,5.9,7.3,10.33,10.39,U0+.85,U0+.9,sashW);
+const prof=[[AR.yF,U0],[AR.yB,U0],[AR.yB,AR.hP+AR.t],[AR.yV,AR.hP+AR.t],[AR.yV,AR.hV+AR.t],[AR.yR,AR.hR+AR.t],[AR.yF,AR.hF+AR.t]];G(UP,4.43,.12,prof,sideU);G(UP,10.505,.12,prof,sideU);
 // 다락 → 테라스 출입문: 계단 개구부 바로 앞 알루미늄 미닫이 유리문(사진 기준)
-B(UP,8.52,9.32,5.49,5.51,U0,4.6,glass);B(UP,8.52,8.56,5.47,5.53,U0,4.6,alu);B(UP,9.28,9.32,5.47,5.53,U0,4.6,alu);B(UP,8.9,8.94,5.47,5.53,U0,4.6,alu);B(UP,8.52,9.32,5.47,5.53,4.56,4.6,alu);
+{const dT=Math.min(4.6,AR.hF+.25);B(UP,8.52,9.32,5.49,5.51,U0,dT,glass);B(UP,8.52,8.56,5.47,5.53,U0,dT,alu);B(UP,9.28,9.32,5.47,5.53,U0,dT,alu);B(UP,8.9,8.94,5.47,5.53,U0,dT,alu);B(UP,8.52,9.32,5.47,5.53,dT-.04,dT,alu);}
 // 계단 개구부 난간
 const rail=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/.13));for(let i=0;i<=n;i++){const t=i/n;Cy(UP,x0+(x1-x0)*t,y0+(y1-y0)*t,.017,U0,U0+.86,C.wm,8)}seg(UP,x0===x1?'v':'h',x0===x1?x0:y0,x0===x1?Math.min(y0,y1):Math.min(x0,x1),x0===x1?Math.max(y0,y1):Math.max(x0,x1),.07,U0+.86,U0+.93,C.wm)};
 rail(8.8,6.9,9.98,6.9);rail(8.8,5.6,8.8,6.35);[[8.8,6.9],[8.8,6.35]].forEach(([x,y])=>{B(UP,x-.05,x+.05,y-.05,y+.05,U0,U0+1.05,C.wm);const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),C.wm);b.position.set(x,U0+1.11,-y);UP.add(b)});
 // 다락 가구
-B(UP,5.85,7.6,7.0,9.3,U0,U0+.015,M(0xb88a4c));B(UP,6.0,7.45,7.15,9.1,U0+.015,U0+.1,C.wh);B(UP,6.0,7.45,7.55,9.1,U0+.1,U0+.16,M(0x23294a));B(UP,6.45,6.95,8.7,8.98,U0+.16,U0+.22,M(0xf0c8c8));
-Cy(UP,8.2,9.05,.025,U0,3.95,alu,8);B(UP,7.95,8.5,8.9,9.2,2.95,3.75,M(0x2a2b33));B(UP,8.4,8.9,9.25,9.65,U0,U0+.3,C.wm);
-[[5.0,5.55,.0],[5.6,6.15,.0],[6.2,6.75,.0],[6.8,7.35,.0],[6.8,7.35,.3],[7.4,7.95,.0]].forEach(([a,b,z],i)=>B(UP,a,b,9.45,9.95,U0+z,U0+z+.3,i%2?M(0xdfe3e6):C.wh));
-B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm);
+K(B(UP,5.85,7.6,7.0,9.3,U0,U0+.015,M(0xb88a4c)));K(B(UP,6.0,7.45,7.15,9.1,U0+.015,U0+.1,C.wh));K(B(UP,6.0,7.45,7.55,9.1,U0+.1,U0+.16,M(0x23294a)));K(B(UP,6.45,6.95,8.7,8.98,U0+.16,U0+.22,M(0xf0c8c8)));
+K(Cy(UP,8.2,9.05,.025,U0,3.95,alu,8));K(B(UP,7.95,8.5,8.9,9.2,2.95,3.75,M(0x2a2b33)));K(B(UP,8.4,8.9,9.25,9.65,U0,U0+.3,C.wm));
+[[5.0,5.55,.0],[5.6,6.15,.0],[6.2,6.75,.0],[6.8,7.35,.0],[6.8,7.35,.3],[7.4,7.95,.0]].forEach(([a,b,z],i)=>K(B(UP,a,b,9.45,9.95,U0+z,U0+z+.3,i%2?M(0xdfe3e6):C.wh)));
+// 계획안: 다락 홈시어터 — 가장 높은 용마루 밑에 100″ 스크린, 엡손 EF-62(100″ 투사거리 약 2.67 m)를 뒤쪽 평천장에 매달기, 낮은 소파 2열
+const PT=new THREE.Group();UP.add(PT);PT.visible=false;
+{const yS=AR.yR,xc=6.615,sw=2.214,sh=1.245,sb=U0+.45,dk=M(0x1b1b1d),fab=M(0x8b8276,{roughness:.95}),fab2=M(0x7a7166,{roughness:.95});
+ const scT=cvs(512,288,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f6b46b');gr.addColorStop(.55,'#c8657a');gr.addColorStop(1,'#2b2346');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#ffe6b0';g.beginPath();g.arc(w*.62,h*.5,26,0,7);g.fill();g.fillStyle='#1c1830';g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.72);g.lineTo(w*.2,h*.58);g.lineTo(w*.38,h*.7);g.lineTo(w*.55,h*.6);g.lineTo(w*.78,h*.74);g.lineTo(w,h*.62);g.lineTo(w,h);g.fill()});scT.wrapS=scT.wrapT=THREE.ClampToEdgeWrapping;
+ // 스크린(바닥 스탠드형) + 다리
+ B(PT,xc-sw/2-.04,xc+sw/2+.04,yS-.02,yS+.01,sb-.04,sb+sh+.04,dk);
+ {const e=new THREE.Mesh(new THREE.PlaneGeometry(sw,sh),new THREE.MeshStandardMaterial({map:scT,emissive:0xffffff,emissiveMap:scT,emissiveIntensity:.55,roughness:.9}));e.rotation.y=Math.PI;e.position.set(xc,sb+sh/2,-(yS+.015));PT.add(e);}
+ [xc-sw/2-.02,xc+sw/2+.02].forEach(x=>{B(PT,x-.02,x+.02,yS-.02,yS+.02,U0,sb-.04,dk);B(PT,x-.05,x+.05,yS-.25,yS+.25,U0,U0+.03,dk)});
+ // 낮은 콘솔 + 사운드바
+ B(PT,xc-.75,xc+.75,yS+.08,yS+.4,U0,U0+.22,C.wh);B(PT,xc-.45,xc+.45,yS+.18,yS+.28,U0+.22,U0+.29,dk);
+ // 엡손 EF-62: 뒤쪽 평천장(바닥 위 1.6 m)에 브래킷으로 거꾸로 매달기, 렌즈 높이 약 1.45 m, 스크린까지 2.67 m
+ const yP=yS+2.67,hL=U0+1.45;B(PT,xc-.015,xc+.015,yP-.015,yP+.015,hL+.06,AR.hP,alu);Cy(PT,xc,yP+.04,.065,hL-.07,hL+.07,M(0x2c2c30,{roughness:.5}),24);B(PT,xc-.03,xc+.03,yP-.04,yP,hL-.03,hL+.03,M(0x0a0a0c,{roughness:.2}));
+ {const L=[xc,hL,-(yP-.04)],c=[[xc-sw/2,sb],[xc+sw/2,sb],[xc+sw/2,sb+sh],[xc-sw/2,sb+sh]].map(([x,h])=>[x,h,-(yS+.02)]),v=[];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];v.push(...L,...a,...b)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const e=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xfff1c8,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}));PT.add(e);}
+ // 낮은 소파: 좌석 높이 약 0.3 m, 등받이 0.62 m
+ const sofaL=(x0,x1,y0,y1,h0,n)=>{B(PT,x0,x1,y0,y1,h0,h0+.28,fab);B(PT,x0,x1,y1-.2,y1,h0+.28,h0+.62,fab2);B(PT,x0,x0+.14,y0,y1,h0+.28,h0+.45,fab2);B(PT,x1-.14,x1,y0,y1,h0+.28,h0+.45,fab2);const w=(x1-x0-.28)/n;for(let i=0;i<n;i++)B(PT,x0+.14+i*w+.01,x0+.14+(i+1)*w-.01,y0+.02,y1-.2,h0+.28,h0+.36,M(0x968d80,{roughness:.95}))};
+ sofaL(4.95,8.3,7.95,8.75,U0,4);                     // 1열: 스크린에서 눈 위치 약 2.2 m, 천장 1.6 m
+ B(PT,4.6,8.75,9.35,10.3,U0,U0+.15,M(0xb88a4c));     // 2열 단 0.15 m
+ sofaL(4.75,8.6,9.45,10.28,U0+.15,5);                // 2열: 스크린에서 약 3.5 m, 뒷벽에 붙임
+ B(PT,5.05,8.2,6.55,7.85,U0,U0+.012,M(0x5e5248));    // 러그 (오목한 1.35 m 구간 = 통로)
+ B(PT,5.85,7.35,10.27,10.29,U0+.8,U0+1.5,M(0x2d2d33)); // 뒤창 암막
+ setTimeout(()=>{lab(PT,'홈시어터 스크린 100″','용마루 밑 · 아래 0.45 / 위 1.7 m',xc,yS,U0+1.95);lab(PT,'엡손 EF-62','뒤 평천장에 매달기 · 투사 2.67 m',xc+.9,yP,U0+1.6);lab(PT,'낮은 소파 4 + 5인','1열 2.2 m · 2열 3.5 m',4.9,9.0,U0+1.1)},0);}
+K(B(UP,4.55,4.6,7.9,9.0,U0,U0+.7,C.wm));
 // 테라스
 const lat=(L,Hh)=>{const t=latT.clone();t.needsUpdate=true;t.repeat.set(L/.75,(Hh||.8)/.8);return new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide})};
 // 라티스 휀스: 바닥 턱(약 120) 위에서 보 밑까지 거의 전체 높이 (현장 사진)
@@ -356,9 +379,9 @@ Q(ROOF,[[xa,.2,2.55],[xb,.2,2.55],[xb,yR,RH],[xa,yR,RH]],roofM);Q(ROOF,[[xa,yR,R
 
 // 항공사진 유추: 지붕 둘레를 흰 파라펫(난간벽)이 둘러싸고, 경사지붕은 그 안쪽에 얹힘
 {const pM=M(0xf1efea);B(ROOF,-.1,8.48,.05,.2,2.3,2.95,pM);B(ROOF,-.25,-.1,.05,9.4,2.3,2.95,pM);B(ROOF,-.25,4.5,9.4,9.55,2.3,2.95,pM);B(ROOF,-.1,8.48,.05,.2,2.95,3.0,M(0xd9d6cf));}
-Q(ROOF,[[4.33,5.535,4.98],[10.6,5.535,4.98],[10.6,7.6,4.98],[4.33,7.6,4.98]],roofM);
-Q(ROOF,[[4.33,7.6,4.98],[10.6,7.6,4.98],[10.6,10.6,2.9],[4.33,10.6,2.9]],roofM);
-const hs=y=>4.98-(y-7.6)*(2.08/3)+.03;Q(ROOF,[[5.0,8.0,hs(8.0)],[6.7,8.0,hs(8.0)],[6.7,9.0,hs(9.0)],[5.0,9.0,hs(9.0)]],M(0xcfe3ef,{side:THREE.DoubleSide,roughness:.2}));
+{const t=AR.t,F=AR.hF+t,R=AR.hR+t,V=AR.hV+t,P=AR.hP+t,x0=4.33,x1=10.6;
+Q(ROOF,[[x0,AR.yF,F],[x1,AR.yF,F],[x1,AR.yR,R],[x0,AR.yR,R]],roofM);Q(ROOF,[[x0,AR.yR,R],[x1,AR.yR,R],[x1,AR.yV,V],[x0,AR.yV,V]],roofM);
+Q(ROOF,[[x0,AR.yV,V],[x1,AR.yV,V],[x1,AR.yV,P],[x0,AR.yV,P]],roofM);Q(ROOF,[[x0,AR.yV,P],[x1,AR.yV,P],[x1,10.6,P],[x0,10.6,P]],roofM);}
 // 침실-2·욕실-1·현관 위: 평슬라브 지붕(항공사진·현장 확인) — 방수 마감 슬라브, 둘레 파라펫
 {const sl=M(0xa7aaad,{roughness:.95});B(ROOF,-.1,3.39,.2,5.8,2.3,2.6,sl);B(ROOF,-.1,4.5,5.8,9.4,2.3,2.6,sl);B(ROOF,3.39,4.5,5.535,5.8,2.3,2.6,sl);}
 // 다락 옆(침실-3·욕실-2 위) 평슬라브 = 아파트 공용 공간 (우리집 아님)
@@ -431,7 +454,7 @@ function applyFinish(){const fk=gid('fFloor').value;jangT=fCache[fk]||(fCache[fk
 let planOn=false;
 function setPlan(on){planOn=on;pwM.color.set(on?partCol():0xb88c5e);fm.dark.map=on?jangT:orig.dark;fm.light.map=on?jangT:orig.light;fm.tileB1.map=on?jangT:T.tileB;fm.tileB1.needsUpdate=true;
  br.map=on?null:keep.br[0];kLo.color.set(on?0xc49a6c:0x8a6240);kTop.color.set(on?0xf2f1ed:0x1f2422);side.color.set(on?wallCol:0xf3f0ea);sideU.color.set(on?wallCol:0xf7f5f1);cur.forEach(m=>m.visible=!on);['sofa','sofaL'].forEach(i=>document.getElementById(i).hidden=!on);br.color.copy(on?silk:keep.br[1]);orM.color.copy(on?silk:keep.or);beM.color.copy(on?silk:keep.be);mosM.map=on?null:keep.mo;
- [fm.dark,fm.light,br,mosM].forEach(m=>m.needsUpdate=true);LIT.visible=on;simShow(on);
+ [fm.dark,fm.light,br,mosM].forEach(m=>m.needsUpdate=true);LIT.visible=on;PT.visible=on;simShow(on);
  document.querySelectorAll('#plan button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='plan')===on));document.getElementById('planNote').hidden=!on}
 ['fFloor','fWall','fDoor','fPart'].forEach(i=>gid(i).addEventListener('change',applyFinish));try{const v=JSON.parse(localStorage.getItem('houseFinish')||'null');if(v)['fFloor','fWall','fDoor','fPart'].forEach((i,k)=>{if([...gid(i).options].some(o=>o.value===v[k]))gid(i).value=v[k]})}catch(_){}applyFinish();
 document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPlan(b.dataset.v==='plan')});
