@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <span class="lbl">안</span>
 <div class="seg" id="plan"><button data-v="now" aria-pressed="true">현재</button><button data-v="plan" aria-pressed="false">계획안</button></div>
 <span class="lbl" id="sofaL" hidden>소파</span>
-<div class="seg" id="sofa" hidden><button data-v="L" aria-pressed="true">ㄴ자 6인</button><button data-v="23" aria-pressed="false">2인+3인</button></div><div class="seg" id="dine" hidden><button data-v="1" aria-pressed="true">식탁 1안 · 아일랜드</button><button data-v="2" aria-pressed="false">식탁 2안 · 거실 창가 6인</button></div><button class="tg" id="movR" hidden title="옮긴 가구를 처음 자리로">가구 원위치</button><span class="lbl" id="movH" hidden>가구는 끌어서 옮기고, 두 번 탭하면 90° 회전</span>
+<div class="seg" id="sofa" hidden><button data-v="L" aria-pressed="true">ㄴ자 6인</button><button data-v="23" aria-pressed="false">2인+3인</button></div><div class="seg" id="dine" hidden><button data-v="1" aria-pressed="true">식탁 1안 · 아일랜드</button><button data-v="2" aria-pressed="false">식탁 2안 · 거실 창가 6인</button></div><button class="tg" id="movR" hidden title="옮긴 가구를 처음 자리로">가구 원위치</button><span class="lbl" id="movH" hidden>가구는 끌어서 옮기고, 두 번 탭하면 90° 회전 · <b id="tvD"></b></span>
 <span class="lbl">보기</span>
 <div class="seg" id="mode"><button data-v="explode" aria-pressed="true">층 분리</button><button data-v="whole" aria-pressed="false">합쳐서</button><button data-v="lower" aria-pressed="false">1층</button><button data-v="upper" aria-pressed="false">다락·테라스</button></div>
 <span class="lbl">시점</span>
@@ -568,8 +568,11 @@ q('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b&
  const end=e=>{if(!dr)return;const g=dr.g,mv=Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy);if(mv<5){g.position.x=dr.x;g.position.z=dr.z;const now=performance.now();
    if(lastTap.g===g&&now-lastTap.t<450){g.rotation.y=(g.rotation.y+Math.PI/2)%(Math.PI*2);lastTap={t:0,g:null}}else lastTap={t:now,g}}
   dr=null;controls.enabled=true;el.style.cursor='';save()};
+ const tvD=()=>{const g=SL.visible?SL:S23,t=PF.localToWorld(new THREE.Vector3(8.325,1,0)).x,b=new THREE.Box3().setFromObject(g);
+  const back=Math.max(Math.abs(t-b.min.x),Math.abs(t-b.max.x)),eye=back-.45;q('tvD').textContent='소파↔TV: 등받이 '+back.toFixed(1)+' m · 앉은 눈 약 '+eye.toFixed(1)+' m ('+(eye<2.4?'70" 가깝게':eye<3.6?'70" 적당':'70" 멀게, 85" 권장')+')'};
+ setTimeout(tvD,0);window.addEventListener('pointerup',()=>setTimeout(tvD,0));q('sofa').addEventListener('click',()=>setTimeout(tvD,0));
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
- q('movR').addEventListener('click',()=>{MOV.forEach(g=>{const b=g.userData.base;g.position.x=b[0];g.position.z=b[1];g.rotation.y=b[2]});try{localStorage.removeItem('houseMov')}catch(e){}})}
+ q('movR').addEventListener('click',()=>{MOV.forEach(g=>{const b=g.userData.base;g.position.x=b[0];g.position.z=b[1];g.rotation.y=b[2]});try{localStorage.removeItem('houseMov')}catch(e){}setTimeout(tvD,0)})}
 function simShow(on){simEl.hidden=!on;if(!on&&night)setNight(false);simCalc()}
 updPools();q('nightB').addEventListener('click',()=>setNight(!night));q('dayB').addEventListener('click',()=>setNight(true,true));['season','hour'].forEach(i=>q(i).addEventListener('input',sunApply));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
 if(location.hash==='#plan')setPlan(true);
