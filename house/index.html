@@ -590,14 +590,15 @@ const facT=cvs(256,256,(g,w,h)=>{g.fillStyle='#e9e7e2';g.fillRect(0,0,w,h);for(l
 const facE=cvs(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<4;c++)if(Math.random()<.35){g.fillStyle='#ffd9a0';g.fillRect(c*64+10,r*32+9,44,16)}});
 const cityM=[];
 const blk=(x,z,wd,dp,fl,rot)=>{const H2=fl*2.8,t=facT.clone(),e=facE.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(wd/6,fl/8);e.repeat.copy(t.repeat);const m=new THREE.MeshStandardMaterial({map:t,emissiveMap:e,emissive:0x000000,roughness:.9});cityM.push(m);const b=new THREE.Mesh(new THREE.BoxGeometry(wd,H2,dp),[m,m,new THREE.MeshStandardMaterial({color:0xb7b9bc}),m,m,m]);b.position.set(x,FLOOR_Z+H2/2,z);b.rotation.y=rot||0;b.castShadow=b.receiveShadow=true;CITY.add(b);return b};
-// 단지 배치: 네이버 위성지도(정북 위, 약 0.3 m/px)에서 읽은 근사값. 모형 +x = 145°(남동), +z = 231°(남서, 앞 발코니). 층수는 15층 가정(우리 우리 동 14층+다락)
+// 단지 배치: 네이버 위성지도(정북 위, 약 0.3 m/px)에서 읽은 근사값. 모형 +x = 145°(남동), +z = 231°(남서, 앞 발코니).
+// 우리 집 = 우리 동 북서쪽 끝 14층(+다락 = 15층 높이). 다른 동·옆 세대는 15층(옥상 높이가 우리 다락과 비슷)
 const CB=[];const cb=(n,x0,x1,z0,z1,fl)=>{const b=blk((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl);b.userData.n=n;CB.push(b);return b};
-blk(0,-9.3,36,30,13);CITY.children[0].scale.y=(-FLOOR_Z-.4)/(-FLOOR_Z);CITY.children[0].position.y=FLOOR_Z+(-FLOOR_Z-.4)/2;CB.push(CITY.children[0]);CITY.children[0].userData.n='우리 동';
-cb('우리 동',-18,-6.45,-24.3,5.7,14);cb('우리 동',6.45,18,-24.3,5.7,14);cb('우리 동',-6.45,6.45,-24.3,-6.4,14);cb('우리 동',-60,-18,-27,-6,15);
-[['104동',-129,-10,108,30,15],['103동',-64,48,40.5,36,15],['102동',-114,60,70.5,28.5,15],['101동',-184,52,49.5,45,15],
- ['이마트',-122,121,57,39,4],['상가',-182,120,36,33,4],['학원 건물',-77,-74,48,45,3],['상가',-23,-95,39,30,3],['상가',19,-91,33,27,3],['302동(길 건너)',-13,121,60,27,5],['301동(길 건너)',37,50,69,27,5]]
+blk(0,0,13.2,12.4,13);CITY.children[0].scale.y=(-FLOOR_Z-.4)/(-FLOOR_Z);CITY.children[0].position.y=FLOOR_Z+(-FLOOR_Z-.4)/2;CB.push(CITY.children[0]);CITY.children[0].userData.n='우리 동';
+cb('우리 동',6.6,46,-7,6,15);
+[['104동',-66,13,108,30,15],['103동',-1,71,40,36,15],['102동',-51,83,70,28,15],['101동',-122,75,50,45,15],['우리 동',63,14,36,30,15],
+ ['이마트',-60,144,57,39,4],['상가',-119,143,36,33,4],['학원 건물',-15,-51,48,45,3],['상가',40,-72,39,30,3],['상가',81,-68,33,27,3],['302동(길 건너)',50,144,60,27,5],['301동(길 건너)',100,73,69,27,5]]
  .forEach(([n,x,z,w,d,f])=>cb(n,x-w/2,x+w/2,z-d/2,z+d/2,f));
-setTimeout(()=>{const seen={};CB.forEach(b=>{const n=b.userData.n;if(seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층 가정':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
+setTimeout(()=>{const seen={};CB.forEach(b=>{const n=b.userData.n;if(seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(420,420),new THREE.MeshStandardMaterial({color:0x8d9488,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=FLOOR_Z-.05;gnd.receiveShadow=true;CITY.add(gnd);
 const skyDay=new THREE.Color(0xcfdbe6),skyNight=new THREE.Color(0x141a26);
 function cityLook(){CITY.visible=night;ground.visible=!night;if(night){const sc=sunMode?skyDay:skyNight;scene.background=sc;scene.fog=new THREE.Fog(sc,40,190);cityM.forEach(m=>{m.emissive.set(sunMode?0x000000:0x8a6a3a);m.color.set(sunMode?0xffffff:0x1a1e26)});gnd.material.color.set(sunMode?0x8d9488:0x15181c)}else{scene.background=null;scene.fog=null}}
