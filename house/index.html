@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <span class="lbl">안</span>
 <div class="seg" id="plan"><button data-v="now" aria-pressed="true">현재</button><button data-v="plan" aria-pressed="false">계획안</button></div>
 <span class="lbl" id="sofaL" hidden>소파</span>
-<div class="seg" id="sofa" hidden><button data-v="L" aria-pressed="true">ㄴ자 6인</button><button data-v="23" aria-pressed="false">2인+3인</button></div><div class="seg" id="dine" hidden><button data-v="1" aria-pressed="true">식탁 1안 · 아일랜드</button><button data-v="2" aria-pressed="false">식탁 2안 · 거실 창가 6인</button></div><button class="tg" id="movR" hidden title="옮긴 가구를 처음 자리로">가구 원위치</button><span class="lbl" id="movH" hidden>가구는 끌어서 옮기고, 두 번 탭하면 90° 회전 · <b id="tvD"></b></span>
+<div class="seg" id="sofa" hidden><button data-v="L" aria-pressed="true">ㄴ자 6인</button><button data-v="23" aria-pressed="false">2인+3인</button></div><div class="seg" id="dine" hidden><button data-v="1" aria-pressed="true">식탁 1안 · 아일랜드</button><button data-v="2" aria-pressed="false">식탁 2안 · 거실 창가 6인</button></div><span class="lbl" id="movL" hidden>가구</span><div class="seg" id="movM" hidden><button data-v="lock" aria-pressed="true">고정</button><button data-v="edit" aria-pressed="false">수정</button></div><span id="movX" hidden><button class="tg" id="movR" hidden title="옮긴 가구를 처음 자리로">가구 원위치</button><span class="lbl" id="movH" hidden>가구는 끌어서 옮기고, 두 번 탭하면 90° 회전 · <b id="tvD"></b></span></span>
 <span class="lbl">보기</span>
 <div class="seg" id="mode"><button data-v="explode" aria-pressed="true">층 분리</button><button data-v="whole" aria-pressed="false">합쳐서</button><button data-v="lower" aria-pressed="false">1층</button><button data-v="upper" aria-pressed="false">다락·테라스</button></div>
 <span class="lbl">시점</span>
@@ -487,7 +487,7 @@ function applyFinish(){const fk=gid('fFloor').value;jangT=fCache[fk]||(fCache[fk
  try{localStorage.setItem('houseFinish',JSON.stringify(['fFloor','fWall','fDoor','fPart'].map(i=>gid(i).value)))}catch(_){}}
 let planOn=false;
 function setPlan(on){planOn=on;pwM.color.set(on?partCol():0xb88c5e);fm.dark.map=on?jangT:orig.dark;fm.light.map=on?jangT:orig.light;fm.tileB1.map=on?jangT:T.tileB;fm.tileB1.needsUpdate=true;
- br.map=on?null:keep.br[0];kLo.color.set(on?0xc49a6c:0x8a6240);kTop.color.set(on?0xf2f1ed:0x1f2422);side.color.set(on?wallCol:0xf3f0ea);sideU.color.set(on?wallCol:0xf7f5f1);cur.forEach(m=>m.visible=!on);['sofa','sofaL','dine','movR','movH'].forEach(i=>{const el=document.getElementById(i);if(el)el.hidden=!on});br.color.copy(on?silk:keep.br[1]);orM.color.copy(on?silk:keep.or);beM.color.copy(on?silk:keep.be);mosM.map=on?null:keep.mo;
+ br.map=on?null:keep.br[0];kLo.color.set(on?0xc49a6c:0x8a6240);kTop.color.set(on?0xf2f1ed:0x1f2422);side.color.set(on?wallCol:0xf3f0ea);sideU.color.set(on?wallCol:0xf7f5f1);cur.forEach(m=>m.visible=!on);['sofa','sofaL','dine','movR','movH','movL','movM'].forEach(i=>{const el=document.getElementById(i);if(el)el.hidden=!on});br.color.copy(on?silk:keep.br[1]);orM.color.copy(on?silk:keep.or);beM.color.copy(on?silk:keep.be);mosM.map=on?null:keep.mo;
  [fm.dark,fm.light,br,mosM].forEach(m=>m.needsUpdate=true);LIT.visible=on;PT.visible=on;simShow(on);
  document.querySelectorAll('#plan button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='plan')===on));document.getElementById('planNote').hidden=!on}
 ['fFloor','fWall','fDoor','fPart'].forEach(i=>gid(i).addEventListener('change',applyFinish));try{const v=JSON.parse(localStorage.getItem('houseFinish')||'null');if(v)['fFloor','fWall','fDoor','fPart'].forEach((i,k)=>{if([...gid(i).options].some(o=>o.value===v[k]))gid(i).value=v[k]})}catch(_){}applyFinish();
@@ -559,10 +559,12 @@ q('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b&
  const pick=e=>{const r=el.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(nd,camera);
   const hits=rc.intersectObjects(MOV.filter(shown),true);if(!hits.length)return null;let o=hits[0].object;while(o&&!o.userData.mov)o=o.parent;return o?{g:o,pt:hits[0].point}:null};
  const save=()=>{const d={};MOV.forEach(g=>{const b=g.userData.base;if(Math.abs(g.position.x-b[0])>.001||Math.abs(g.position.z-b[1])>.001||Math.abs(g.rotation.y-b[2])>.001)d[g.userData.mov]=[+g.position.x.toFixed(3),+g.position.z.toFixed(3),+g.rotation.y.toFixed(4)]});try{localStorage.setItem('houseMov',JSON.stringify(d))}catch(e){}};
- stage.addEventListener('pointerdown',e=>{if(saved||e.button>0||e.target!==el)return;const h=pick(e);if(!h)return;e.stopImmediatePropagation();e.preventDefault();
+ let movOn=false;const movSet=on=>{movOn=on;q('movX').hidden=!on;document.querySelectorAll('#movM button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='edit')===on));if(!on)el.style.cursor=''};
+ q('movM').addEventListener('click',e=>{const b=e.target.closest('button');if(b)movSet(b.dataset.v==='edit')});
+ stage.addEventListener('pointerdown',e=>{if(!movOn||saved||e.button>0||e.target!==el)return;const h=pick(e);if(!h)return;e.stopImmediatePropagation();e.preventDefault();
   pl.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),h.pt);p0.copy(h.pt);h.g.parent.worldToLocal(p0);
   dr={g:h.g,x:h.g.position.x,z:h.g.position.z,sx:e.clientX,sy:e.clientY,id:e.pointerId};controls.enabled=false;el.style.cursor='grabbing';try{el.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
- el.addEventListener('pointermove',e=>{if(!dr){if(e.pointerType==='mouse')el.style.cursor=pick(e)?'grab':'';return}
+ el.addEventListener('pointermove',e=>{if(!dr){if(movOn&&e.pointerType==='mouse')el.style.cursor=pick(e)?'grab':'';return}
   const r=el.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(nd,camera);if(!rc.ray.intersectPlane(pl,p1))return;dr.g.parent.worldToLocal(p1);
   const sn=v=>Math.round(v/.05)*.05;dr.g.position.x=sn(dr.x+p1.x-p0.x);dr.g.position.z=sn(dr.z+p1.z-p0.z)});
  const end=e=>{if(!dr)return;const g=dr.g,mv=Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy);if(mv<5){g.position.x=dr.x;g.position.z=dr.z;const now=performance.now();
