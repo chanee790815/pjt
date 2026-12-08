@@ -22,6 +22,8 @@ import base64
 import html as html_module
 import copy
 
+import pm_track
+
 # 1. 페이지 설정
 st.set_page_config(page_title="PM 통합 공정 관리 v4.5.22", page_icon="🏗️", layout="wide")
 
@@ -340,6 +342,8 @@ WORKSHEET_LIST_CACHE = CACHE_DIR / "worksheet_list.json"  # 프로젝트 목록 
 MENU_VISIBILITY_CACHE = CACHE_DIR / "menu_visibility.json"  # 일반 사용자 메뉴 숨김 설정
 
 ALL_PMO_MENUS = [
+    pm_track.MENU_DASHBOARD,
+    pm_track.MENU_PROJECT,
     "통합 대시보드",
     "주간 최종 보고(표)",
     "일일보고",
@@ -347,9 +351,10 @@ ALL_PMO_MENUS = [
     "일 발전량 분석",
     "태양광 설계 지원",
     "경영지표(KPI)",
+    pm_track.MENU_SETUP,
     "마스터 설정",
 ]
-DEFAULT_LANDING_MENU = "태양광 설계 지원"
+DEFAULT_LANDING_MENU = pm_track.MENU_DASHBOARD
 ADMIN_MENU = "마스터 설정"
 ADMIN_USER_ID = "admin"
 MENU_CONFIG_SHEET = "Control_Center"
@@ -4404,6 +4409,14 @@ def view_project_admin(sh, pjt_list):
     with t6:
         view_admin_menu_visibility(sh)
 
+def _pm_track_refresh(worksheet_name=None) -> None:
+    """PM 공정관리 시트 저장 후 읽기 캐시 비우기."""
+    cached_get_all_values.clear()
+    cached_get_all_records.clear()
+    cached_get_head.clear()
+    clear_file_cache(worksheet_name, preserve_menu_config=True)
+
+
 # ---------------------------------------------------------
 # [SECTION 3] 메인 컨트롤러
 # ---------------------------------------------------------
@@ -4416,7 +4429,7 @@ if check_login():
             sys_names = [
                 'weekly_history', SOLAR_LEGACY_SHEET, 'KPI', 'Sheet1', 'Control_Center',
                 'Dashboard_Control', '통합 대시보드', SOLAR_FORECAST_SHEET, DAILY_REPORT_SHEET,
-            ]
+            ] + pm_track.PM_SYSTEM_SHEETS
             pjt_list = _load_file_cache(WORKSHEET_LIST_CACHE, FILE_CACHE_TTL)
             if pjt_list is None:
                 pjt_list = [
@@ -4424,7 +4437,8 @@ if check_login():
                     if ws.title not in sys_names and not ws.title.startswith(SOLAR_SHEET_PREFIX)
                 ]
                 _save_file_cache(WORKSHEET_LIST_CACHE, pjt_list)
-            
+            pjt_list = [p for p in pjt_list if p not in sys_names]
+
             visible_menus = get_pmo_menus_for_current_user(sh)
             _landing = default_pmo_menu(visible_menus)
             if "selected_menu" not in st.session_state:
@@ -4452,7 +4466,19 @@ if check_login():
                     else:
                         st.button(opt, key=f"topmenu_{idx}", on_click=set_top_menu, args=(opt,), use_container_width=True)
             
-            if menu == "통합 대시보드": 
+            pm_io = pm_track.SheetIO(
+                sh=sh,
+                safe_call=safe_api_call,
+                read_values=cached_get_all_values,
+                refresh=_pm_track_refresh,
+            )
+            if menu == pm_track.MENU_DASHBOARD:
+                pm_track.render_dashboard(pm_io)
+            elif menu == pm_track.MENU_PROJECT:
+                pm_track.render_project(pm_io, str(st.session_state.get("user_id", "")))
+            elif menu == pm_track.MENU_SETUP:
+                pm_track.render_setup(pm_io, is_admin_user())
+            elif menu == "통합 대시보드": 
                 view_dashboard(sh, pjt_list)
             elif menu == "주간 최종 보고(표)":
                 view_weekly_final_report(sh, pjt_list)
