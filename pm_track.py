@@ -437,7 +437,7 @@ class SheetIO:
             rows = [cols]
             if name == SHEET_TPL:
                 rows += [[cell_str(v) for v in r] for r in DEFAULT_TEMPLATES]
-            self.safe_call(ws.update, "A1", rows, value_input_option="RAW")
+            self.safe_call(ws.update, values=rows, range_name="A1", value_input_option="RAW")
             created = True
         if created:
             self.refresh(None)
@@ -469,7 +469,7 @@ class SheetIO:
         if ws.row_count < need:
             self.safe_call(ws.add_rows, need - ws.row_count)
         self.safe_call(ws.clear)
-        self.safe_call(ws.update, "A1", rows, value_input_option="RAW")
+        self.safe_call(ws.update, values=rows, range_name="A1", value_input_option="RAW")
 
     def replace_rows(self, name: str, match: Callable[[list], bool], new_rows: list[list]) -> None:
         """match(row)==True 인 행을 지우고 new_rows 를 붙인다.
