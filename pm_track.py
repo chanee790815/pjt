@@ -1024,6 +1024,25 @@ def parse_integrated_workbook(file) -> tuple[pd.DataFrame, pd.DataFrame]:
     return db, wk
 
 
+def split_pm(text: str) -> tuple[str, str]:
+    """엑셀 담당 PM 칸 → (담당PM, 부PM).
+    '이의천(12/18~)' → 이의천 / '유준희(~11/30), 박주현(11/30~)' → 박주현(현재 담당)
+    '윤장한, 김진현, 서정민' → 윤장한 / 김진현, 서정민"""
+    import re
+    s = str(text or "").replace("\n", " ").strip()
+    if not s or s in ("nan", "미지정"):
+        return "", ""
+    parts = [p.strip() for p in s.split(",") if p.strip()]
+    current = [p for p in parts if re.search(r"\(\s*\d[^)]*~\s*\)", p)]  # '(12/18~)' 처럼 시작만 있는 쪽이 현재 담당
+    ended = [p for p in parts if re.search(r"\(\s*~", p)]                # '(~11/30)' 은 이전 담당
+    if current:
+        main, others = current[0], [p for p in parts if p not in current and p not in ended]
+    else:
+        main, others = parts[0], [p for p in parts[1:] if p not in ended]
+    clean = lambda p: re.sub(r"\(.*?\)", "", p).strip()
+    return clean(main), ", ".join(clean(p) for p in others)
+
+
 def plan_import(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str], overwrite_pm: bool) -> tuple[list[dict], dict]:
     """가져올 프로젝트 행과 요약."""
     ex = {str(r["계약번호"]).strip(): r.to_dict() for _, r in existing.iterrows()}
@@ -1034,9 +1053,7 @@ def plan_import(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[s
     stamp = now_kst_str()
     for _, r in src.iterrows():
         key = str(r["계약번호"]).strip()
-        pm_src = str(r.get("담당 PM", "") or "").replace("\n", " ").strip()
-        if pm_src in ("nan", "미지정"):
-            pm_src = ""
+        pm_src, pm_sub = split_pm(r.get("담당 PM", ""))
         amt = r.get("계약금액")
         try:
             amt_s = f"{float(amt) / 1e8:.2f}" if amt not in (None, "") and not pd.isna(amt) else ""
@@ -1056,6 +1073,8 @@ def plan_import(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[s
             row["계약금액(억)"] = amt_s
         if pm_src and (overwrite_pm or not str(row.get("담당PM", "")).strip()):
             row["담당PM"] = pm_src
+            if pm_sub:
+                row["부PM"] = pm_sub
         if not str(row.get("관리상태", "")).strip() or key not in ex:
             row["관리상태"] = state
         if finish and not str(row.get("계약준공일", "")).strip():
