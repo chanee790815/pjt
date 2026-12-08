@@ -342,8 +342,10 @@ WORKSHEET_LIST_CACHE = CACHE_DIR / "worksheet_list.json"  # 프로젝트 목록 
 MENU_VISIBILITY_CACHE = CACHE_DIR / "menu_visibility.json"  # 일반 사용자 메뉴 숨김 설정
 
 ALL_PMO_MENUS = [
-    pm_track.MENU_DASHBOARD,
     pm_track.MENU_PROJECT,
+    pm_track.MENU_SETUP,
+    pm_track.MENU_DASHBOARD,
+    pm_track.MENU_REPORT,
     "통합 대시보드",
     "주간 최종 보고(표)",
     "일일보고",
@@ -351,7 +353,6 @@ ALL_PMO_MENUS = [
     "일 발전량 분석",
     "태양광 설계 지원",
     "경영지표(KPI)",
-    pm_track.MENU_SETUP,
     "마스터 설정",
 ]
 DEFAULT_LANDING_MENU = pm_track.MENU_DASHBOARD
@@ -453,6 +454,7 @@ def get_pmo_menus_for_current_user(sh=None) -> list:
         return list(ALL_PMO_MENUS)
     hidden = set(load_user_hidden_menus(sh))
     hidden.add(ADMIN_MENU)
+    hidden.add(pm_track.MENU_SETUP)  # 04 DB 관리는 팀장(admin) 전용
     return [m for m in ALL_PMO_MENUS if m not in hidden]
 
 
@@ -4472,12 +4474,15 @@ if check_login():
                 read_values=cached_get_all_values,
                 refresh=_pm_track_refresh,
             )
+            _uid = str(st.session_state.get("user_id", ""))
             if menu == pm_track.MENU_DASHBOARD:
-                pm_track.render_dashboard(pm_io)
+                pm_track.render_dashboard(pm_io, _uid)
             elif menu == pm_track.MENU_PROJECT:
-                pm_track.render_project(pm_io, str(st.session_state.get("user_id", "")))
+                pm_track.render_project(pm_io, _uid)
             elif menu == pm_track.MENU_SETUP:
-                pm_track.render_setup(pm_io, is_admin_user())
+                pm_track.render_setup(pm_io, is_admin_user(), _uid)
+            elif menu == pm_track.MENU_REPORT:
+                pm_track.render_report(pm_io, _uid)
             elif menu == "통합 대시보드": 
                 view_dashboard(sh, pjt_list)
             elif menu == "주간 최종 보고(표)":
