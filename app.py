@@ -1715,6 +1715,116 @@ def set_top_menu(menu_name: str):
     st.session_state.selected_menu = menu_name
 
 
+# ---------------------------------------------------------
+# 메뉴 (사이드바 그룹 + 상단 탭)
+# ---------------------------------------------------------
+NAV_MAIN = [pm_track.MENU_PROJECT, pm_track.MENU_DASHBOARD, pm_track.MENU_REPORT]
+NAV_ADMIN = [pm_track.MENU_SETUP, "마스터 설정"]
+NAV_ICONS = {
+    pm_track.MENU_PROJECT: "📋", pm_track.MENU_DASHBOARD: "📊", pm_track.MENU_REPORT: "📑",
+    pm_track.MENU_SETUP: "🗂️", "마스터 설정": "⚙️",
+    "통합 대시보드": "🗺️", "주간 최종 보고(표)": "🧾", "일일보고": "📝", "프로젝트 상세": "🔎",
+    "일 발전량 분석": "☀️", "태양광 설계 지원": "📐", "경영지표(KPI)": "📈",
+}
+NAV_SHORT = {pm_track.MENU_PROJECT: "상세관리", pm_track.MENU_DASHBOARD: "대시보드", pm_track.MENU_REPORT: "주간보고"}
+
+_NAV_CSS = """
+<style>
+section[data-testid="stSidebar"] > div:first-child { padding-top: 0.6rem; }
+.nav-brand { background:#112B3E; color:#fff; padding:14px 14px 12px; margin:0 0 14px; border-left:4px solid #57C7BA; }
+.nav-brand .b1 { margin:0; font-size:15px; font-weight:700; letter-spacing:.01em; }
+.nav-brand .b2 { margin:3px 0 0; font-size:9.5px; letter-spacing:.22em; color:#B6D0DC; }
+.nav-brand .b3 { margin:8px 0 0; font-size:11.5px; color:#D5EBEF; }
+.nav-sec { margin:16px 0 0 !important; padding:0 0 8px !important; line-height:1.2; font-size:11px !important; font-weight:700; letter-spacing:.12em; color:#6D8291; }
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] { gap:0.25rem; }
+div[data-testid="stPills"] button { font-size:13.5px !important; }
+@media (max-width: 640px) {
+  .block-container { padding-top: 2.6rem !important; }
+}
+section[data-testid="stSidebar"] div[data-testid="stButton"] button {
+    height:36px !important; min-height:36px !important; font-size:13.5px !important; font-weight:500 !important;
+    justify-content:flex-start !important; padding:0 12px !important; border-radius:4px !important; margin-top:1px !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stButton"] button > div { justify-content:flex-start !important; }
+section[data-testid="stSidebar"] div[data-testid="stButton"] button[kind="primary"] {
+    background:#176F7C !important; border-color:#176F7C !important; color:#fff !important; font-weight:700 !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stButton"] button[kind="secondary"] { background:transparent; border-color:transparent; }
+section[data-testid="stSidebar"] div[data-testid="stButton"] button[kind="secondary"]:hover { background:rgba(87,199,186,.16); border-color:transparent; }
+section[data-testid="stSidebar"] div[data-testid="stExpander"] details { border:1px solid rgba(128,128,128,.25); border-radius:4px; }
+div[data-testid="stSegmentedControl"] button { font-size:13px !important; }
+</style>
+"""
+
+
+def _nav_button(name: str, current: str, where=None) -> None:
+    host = where or st.sidebar
+    host.button(
+        f"{NAV_ICONS.get(name, '•')}  {name}", key=f"nav_{'s' if where is None else 'p'}_{name}",
+        type="primary" if name == current else "secondary",
+        on_click=set_top_menu, args=(name,), use_container_width=True,
+    )
+
+
+def _on_top_nav() -> None:
+    picked = st.session_state.get("top_nav")
+    if picked:
+        st.session_state.selected_menu = picked
+
+
+def render_navigation(visible_menus: list) -> str:
+    """사이드바: 브랜드 · PM 공정관리 · 관리 · 기타 기능(접힘) / 본문 상단: 주요 메뉴 탭 + 더보기."""
+    current = st.session_state.get("selected_menu")
+    main = [m for m in NAV_MAIN if m in visible_menus]
+    admin = [m for m in NAV_ADMIN if m in visible_menus]
+    others = [m for m in visible_menus if m not in main and m not in admin]
+    uid = str(st.session_state.get("user_id", ""))
+    st.markdown(_NAV_CSS, unsafe_allow_html=True)
+
+    st.sidebar.markdown(
+        '<div class="nav-brand"><p class="b1">SHINSUNG E&amp;G · 기술PM팀</p>'
+        '<p class="b2">PROJECT MANAGEMENT</p>'
+        f'<p class="b3">👤 {html_module.escape(uid)}{" · 팀장" if is_admin_user() else ""}</p></div>',
+        unsafe_allow_html=True,
+    )
+    if main:
+        st.sidebar.markdown('<div class="nav-sec">PM 공정관리</div>', unsafe_allow_html=True)
+        for m in main:
+            _nav_button(m, current)
+    if admin:
+        st.sidebar.markdown('<div class="nav-sec">관리 · 팀장</div>', unsafe_allow_html=True)
+        for m in admin:
+            _nav_button(m, current)
+    if others:
+        st.sidebar.markdown('<div class="nav-sec">&nbsp;</div>', unsafe_allow_html=True)
+        with st.sidebar.expander("📦 기타 기능 (이전 메뉴)", expanded=current in others):
+            for m in others:
+                st.button(
+                    f"{NAV_ICONS.get(m, '•')}  {m}", key=f"nav_o_{m}",
+                    type="primary" if m == current else "secondary",
+                    on_click=set_top_menu, args=(m,), use_container_width=True,
+                )
+
+    # 본문 상단: 주요 메뉴 탭 (휴대폰에서 사이드바를 열지 않고 이동)
+    if main or admin or others:
+        st.session_state["top_nav"] = current if current in main else None
+        c1, c2 = st.columns([5, 1.3], vertical_alignment="center")
+        with c1:
+            if main:
+                st.pills(
+                    "메뉴", main, key="top_nav", label_visibility="collapsed", on_change=_on_top_nav,
+                    format_func=lambda m: NAV_SHORT.get(m, m),
+                )
+        with c2:
+            rest = admin + others
+            if rest:
+                label = f"{NAV_ICONS.get(current, '')} {current}" if current in rest else "더보기"
+                with st.popover(label, use_container_width=True):
+                    for m in rest:
+                        _nav_button(m, current, where=st)
+    return current
+
+
 SCHEDULE_COLUMNS = ["시작일", "종료일", "대분류", "구분", "진행상태", "비고", "진행률"]
 
 
@@ -4450,24 +4560,8 @@ if check_login():
             if "selected_pjt" not in st.session_state:
                 st.session_state.selected_pjt = "선택"
             
-            st.sidebar.title("📁 PMO 메뉴")
-            if not is_admin_user():
-                st.sidebar.caption("일부 메뉴는 관리자 설정에 따라 숨겨져 있을 수 있습니다.")
-            menu = st.sidebar.radio(
-                "메뉴 선택",
-                visible_menus,
-                key="selected_menu",
-            )
-            
-            # 상단 가로 메뉴 (사이드바와 동기화, 테두리 없음)
-            top_cols = st.columns(max(1, len(visible_menus)))
-            for idx, opt in enumerate(visible_menus):
-                with top_cols[idx]:
-                    if opt == menu:
-                        st.button(f"● {opt}", key=f"topmenu_{idx}", disabled=True, use_container_width=True, type="primary")
-                    else:
-                        st.button(opt, key=f"topmenu_{idx}", on_click=set_top_menu, args=(opt,), use_container_width=True)
-            
+            menu = render_navigation(visible_menus)
+
             pm_io = pm_track.SheetIO(
                 sh=sh,
                 safe_call=safe_api_call,
@@ -4509,7 +4603,7 @@ if check_login():
             
             render_sidebar_cache_controls()
 
-            if st.sidebar.button("로그아웃"):
+            if st.sidebar.button("로그아웃", key="sidebar_logout", use_container_width=True):
                 st.session_state.logged_in = False
                 _clear_login_url_token()
                 st.rerun()

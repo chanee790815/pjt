@@ -850,6 +850,11 @@ _CSS = f"""
 .pmt-stg .b div{{height:10px;background:{C_TEAL}}}
 div[data-testid="stButton"] button[kind="primary"],div[data-testid="stDownloadButton"] button[kind="primary"],div[data-testid="stFormSubmitButton"] button[kind="primary"]{{background:{C_TEAL};border-color:{C_TEAL};color:#fff}}
 div[data-testid="stButton"] button[kind="primary"]:hover,div[data-testid="stDownloadButton"] button[kind="primary"]:hover,div[data-testid="stFormSubmitButton"] button[kind="primary"]:hover{{background:{C_NAVY};border-color:{C_NAVY}}}
+@media (max-width:640px){{
+.pmt-head{{padding:10px 14px}} .pmt-head .t1{{font-size:15px}} .pmt-head .t2{{display:none}} .pmt-head .wk{{font-size:11.5px}}
+.pmt-title h2{{font-size:19px}} .pmt-tiles{{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+.pmt-tile .v{{font-size:20px}}
+}}
 .pmt-note{{background:{C_LIGHT};padding:8px 11px;font-size:12.5px;margin:0 0 8px}}
 </style>
 """
