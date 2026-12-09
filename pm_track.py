@@ -47,7 +47,7 @@ PM_MENUS = [MENU_PROJECT, MENU_SETUP, MENU_DASHBOARD, MENU_REPORT]
 PROJECT_COLS = [
     "계약번호", "프로젝트명", "담당PM", "부PM", "사업유형", "설치유형", "발주처",
     "공동도급", "분담메모", "계약금액(억)", "계약일", "계약준공일", "계약종료일",
-    "개발행위만료", "발전허가만료", "지원사업만료", "관리상태", "비고", "수정일", "동기화일",
+    "개발행위만료", "발전허가만료", "지원사업만료", "REC허가기한", "REC준공기한", "관리상태", "비고", "수정일", "동기화일",
 ]
 MS_COLS = [
     "계약번호", "순번", "단계", "항목", "종류", "수행", "계획일", "실적일",
@@ -82,8 +82,16 @@ ROLES = [ROLE_LEAD, "PM"]
 GATE_REQ, GATE_OK, GATE_NG = "요청", "승인", "반려"
 RULE_COLS = ["순번", "단계", "항목", "종류", "수행", "기준항목", "관계", "간격(일)", "키"]  # 팀장만 바꾸는 칸
 
-PROJECT_DATE_FIELDS = ["계약일", "계약준공일", "계약종료일", "개발행위만료", "발전허가만료", "지원사업만료"]
+PROJECT_DATE_FIELDS = ["계약일", "계약준공일", "계약종료일", "개발행위만료", "발전허가만료", "지원사업만료", "REC허가기한", "REC준공기한"]
+
+# REC 설비확인 기한 — 에너지공단 콜센터 확인(2026.12): 발전사업허가 2026년 안 + 준공 2027년 안이면 REC 설비확인·발급 가능.
+# 넘기면 PPA 또는 중앙계약시장 검토. 판매용(발전사업 · 공공·수상) 프로젝트에 기본 적용, 프로젝트 정보에서 바꿀 수 있음.
+REC_DEFAULTS = {"REC허가기한": "2026-12-31", "REC준공기한": "2027-12-31"}
+REC_SOURCE = "에너지공단 확인(26.12): 허가 26년 내 · 준공 27년 내 → REC 설비확인 가능"
+EXPIRY_DONE_BY = {"REC허가기한": "발전사업허가", "REC준공기한": "FINISH"}  # 이 항목 실적이 있으면 경고 안 함
 EXPIRY_FIELDS = [
+    ("REC허가기한", "REC 발전허가 기한"),
+    ("REC준공기한", "REC 준공 기한"),
     ("계약종료일", "계약기간 종료"),
     ("개발행위만료", "개발행위허가 만료"),
     ("발전허가만료", "발전사업허가 준비기간 만료"),
@@ -160,7 +168,7 @@ DEFAULT_TEMPLATES = [
     _t(BASE_TEMPLATE, 50, "인수인계", "마일스톤 계획일 입력", "필수", "우리", "계약일", "기한", 14, desc="공정표 계획일 입력 완료"),
     _t(BASE_TEMPLATE, 60, "인수인계", "초기 리스크 3가지", "필수", "우리", "계약일", "기한", 14, desc="리스크 메모", ap=_NOT_HOUSE),
     # ② 인허가 → 설계·발주
-    _t(BASE_TEMPLATE, 110, "인허가", "발전사업허가", "필수", "우리", desc="허가증 번호, 준비기간 만료일", ap=_SALE),
+    _t(BASE_TEMPLATE, 110, "인허가", "발전사업허가", "필수", "우리", "REC허가기한", "기한", 0, desc="허가증 번호, 준비기간 만료일 · REC 받으려면 26년 안에 허가", ap=_SALE),
     _t(BASE_TEMPLATE, 120, "인허가", "개발행위허가", "필수", "인허가청", desc="허가번호, 만료일", ap=_SALE),
     _t(BASE_TEMPLATE, 130, "인허가", "계통연계 신청·용량 회신", "필수", "한전", desc="한전 접수번호, 회신 공문", ap=_SALE),
     _t(BASE_TEMPLATE, 135, "인허가", "한전 병렬(상계) 신청", "필수", "우리·한전", desc="자가용 병렬·역송 여부, 한전 접수번호", ap=_ONSITE),
@@ -212,6 +220,8 @@ DEFAULT_TEMPLATES = [
     _t(BASE_TEMPLATE, 630, "수금", "유보금·보증금 반환 일정", "필수", "우리", desc="일정 메모", ap=_NOT_HOUSE),
     _t(BASE_TEMPLATE, 640, "수금", "하자 대응 연락처 인계", "필수", "우리", desc="O&M 인계 메모"),
     # 상시 — 단계와 무관, 기한 경고로 관리
+    _t(BASE_TEMPLATE, 905, "상시", "REC 판매 방식 판단", "필수", "우리", "REC준공기한", "기한", -90,
+       desc="27년 안 준공이 어려우면 PPA·중앙계약시장 검토 후 실적일 입력 (에너지공단 확인 26.12)", ap=_SALE),
     _t(BASE_TEMPLATE, 910, "상시", "계약기간 종료 검토", "필수", "우리", "계약종료일", "기한", -30, desc="변경계약 여부 판단 후 실적일 입력 (사고 사례)"),
     _t(BASE_TEMPLATE, 920, "상시", "지원사업 기간 연장 판단", "필수", "우리", "지원사업만료", "기한", -60, desc="기간 내 준공이 어려우면 연장 신청", ap=_GRANT),
 ]
@@ -482,6 +492,17 @@ def compute_project(ms: pd.DataFrame, project: dict, today: dt.date) -> pd.DataF
     return df
 
 
+def with_rec_defaults(project: dict) -> dict:
+    """판매용(발전사업 · 공공·수상) 프로젝트는 REC 기한이 비어 있으면 기본값을 쓴다 (계산용, 시트는 그대로)."""
+    if str(project.get("사업유형", "")).strip() not in (BIZ_POWER, BIZ_PUBLIC):
+        return project
+    out = dict(project)
+    for f, v in REC_DEFAULTS.items():
+        if not str(out.get(f, "") or "").strip():
+            out[f] = v
+    return out
+
+
 def project_alerts(project: dict, computed: pd.DataFrame, today: dt.date) -> list[dict]:
     """계약 준공 여유 · 만료 임박 경고."""
     alerts = []
@@ -498,9 +519,20 @@ def project_alerts(project: dict, computed: pd.DataFrame, today: dt.date) -> lis
     contract_end = to_date(project.get("계약종료일"))
     if finish and contract_end and finish > contract_end:
         alerts.append({"구분": "계약기간 초과", "날짜": contract_end, "내용": f"예상 준공 {fmt_d(finish)}이 계약기간을 넘김", "등급": 2})
+    done = {}
+    if not computed.empty:
+        for _, r in computed.iterrows():
+            if to_date(r.get("실적일")) or is_na(r.get("해당없음")):
+                done[str(r["항목"]).strip()] = True
+                if str(r.get("키", "")).upper() == FINISH_KEY:
+                    done[FINISH_KEY] = True
+    rec_end = to_date(project.get("REC준공기한"))
+    if finish and rec_end and finish > rec_end and not done.get(FINISH_KEY):
+        alerts.append({"구분": "REC 준공 기한 초과", "날짜": rec_end,
+                       "내용": f"예상 준공 {fmt_d(finish)} — REC 설비확인 불가, PPA·중앙계약시장 검토", "등급": 2})
     for field, label in EXPIRY_FIELDS:
         d = to_date(project.get(field))
-        if not d:
+        if not d or done.get(EXPIRY_DONE_BY.get(field, "")):
             continue
         left = (d - today).days
         if left < 0:
@@ -831,7 +863,7 @@ def compute_all(projects: pd.DataFrame, d: Data, today: dt.date) -> dict:
     groups = {k: g for k, g in d.ms.groupby("계약번호")} if not d.ms.empty else {}
     for _, p in projects.iterrows():
         key = str(p["계약번호"]).strip()
-        pdict = p.to_dict()
+        pdict = with_rec_defaults(p.to_dict())
         comp = compute_project(groups.get(key, pd.DataFrame(columns=MS_COLS)), pdict, today)
         fin, slack = finish_slack(pdict, comp)
         out[key] = {
@@ -1542,7 +1574,8 @@ def _project_form(io_: SheetIO, project: dict, is_new: bool = False) -> None:
         with c3:
             dates = {}
             for f in PROJECT_DATE_FIELDS:
-                dates[f] = st.date_input(f, value=to_date(project.get(f)), format="YYYY-MM-DD", key=f"{fkey}_{f}")
+                dates[f] = st.date_input(f, value=to_date(project.get(f)), format="YYYY-MM-DD", key=f"{fkey}_{f}",
+                                         help=(f"비우면 발전사업 · 공공·수상은 {REC_DEFAULTS[f]} 적용 — {REC_SOURCE}" if f in REC_DEFAULTS else None))
         share = st.text_area("공동도급 분담 (설계 / 시공 / 기자재 / 인허가 / 발주처 대응)", value=str(project.get("분담메모", "")), height=70)
         memo = st.text_area("비고", value=str(project.get("비고", "")), height=60)
         ok = st.form_submit_button("프로젝트 정보 저장", type="primary")
@@ -1743,7 +1776,7 @@ def render_project(io_: SheetIO, user_id: str = "") -> None:
             show_df(show, hide_index=True, width="stretch", height=min(700, 40 + 35 * len(show)),
                          column_config={c: st.column_config.DateColumn(format="YY.MM.DD") for c in ("기한일", "예상일", "실적일")})
     with tab_e:
-        _milestone_editor(io_, who, key, ms_proj, p, today)
+        _milestone_editor(io_, who, key, ms_proj, x["project"], today)
     with tab_w:
         _weekly_panel(io_, who, key, d.weekly, comp, x)
     with tab_i:
