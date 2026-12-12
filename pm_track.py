@@ -1570,7 +1570,7 @@ def _project_form(io_: SheetIO, project: dict, is_new: bool = False) -> None:
             jv_opts = ["", "단독", "공동(주관)", "공동(구성원)"]
             jv_v = str(project.get("공동도급", ""))
             jv = st.selectbox("공동도급", jv_opts, index=jv_opts.index(jv_v) if jv_v in jv_opts else 0)
-            amt = st.text_input("계약금액(억)", value=str(project.get("계약금액(억)", "")), help="통합관리 엑셀 동기화 때 엑셀 값으로 갱신됩니다")
+            amt = st.text_input("계약금액(억)", value=str(project.get("계약금액(억)", "")), help="선택 입력 · 엑셀에서 가져오지 않습니다")
         with c3:
             dates = {}
             for f in PROJECT_DATE_FIELDS:
@@ -1934,9 +1934,9 @@ def render_report(io_: SheetIO, user_id: str = "") -> None:
     fname = f"PM팀_주간보고_{week.strftime('%Y%m%d')}.xlsx"
     st.download_button(f"엑셀 내려받기 · {fname}", data=build_xlsx(report, week), file_name=fname, type="primary",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="pmt_rep_dl")
-    st.caption("통합관리 엑셀에 반영: 엑셀에서 Alt+F8 → **PM_SiteImport** → 내려받은 파일 선택. "
-               "DB_PM주간에 이번 주 보고가 합쳐지고(같은 계약·보고일은 사이트 내용으로 덮어씀) "
-               "**PM_사이트장표** 시트에 이 화면과 같은 장표가 만들어집니다. 관리상태 '관리종료'는 엑셀에서 '준공'으로 들어갑니다.")
+    st.caption("통합관리 엑셀에 반영: 내려받은 파일을 통합관리 엑셀 옆 **01.BackDB** 폴더에 저장 → 엑셀에서 Alt+F8 → **PM_SiteImport**. "
+               "가장 최근 파일을 찾아 DB_PM주간에 합치고(같은 계약·보고일은 사이트 내용으로 덮어씀) **PM_사이트장표** 시트를 만듭니다. "
+               "관리상태 '관리종료'는 엑셀에서 '준공'으로 들어갑니다.")
 
     band("① 주간보고", "DB_PM주간과 같은 칸 순서 · 미작성은 붉은 행")
     if wk.empty:
@@ -1988,6 +1988,30 @@ def parse_integrated_workbook(file) -> tuple[pd.DataFrame, pd.DataFrame]:
     return db, wk
 
 
+# 엑셀 → 사이트로 받는 칸 (경영정보는 받지 않는다)
+SYNC_ALLOWED_COLS = ["계약번호", "계약명", "구분", "담당 PM", "관리상태", "준공예정일", "인수인계 확인"]
+SENSITIVE_WORDS = ("금액", "원가", "매출", "청구", "수금", "수주", "실행예산", "손익", "미청구")
+
+
+def parse_pasted_contracts(text: str) -> pd.DataFrame:
+    """엑셀 'PM_사이트보내기' 시트에서 복사해 붙여 넣은 표(탭 구분) → DB_통합 모양의 표.
+    경영정보 칸이 섞여 있으면 받지 않는다."""
+    text = (text or "").strip("\r\n")
+    if not text.strip():
+        return pd.DataFrame(columns=SYNC_ALLOWED_COLS)
+    df = pd.read_csv(io.StringIO(text), sep="\t", dtype=str, keep_default_na=False)
+    df.columns = [str(c).strip() for c in df.columns]
+    if "계약번호" not in df.columns:
+        raise ValueError("첫 줄에 '계약번호' 칸이 없습니다. 엑셀 PM_사이트보내기 시트의 제목 줄부터 복사해 주세요.")
+    bad = [c for c in df.columns if c not in SYNC_ALLOWED_COLS and any(w in c for w in SENSITIVE_WORDS)]
+    if bad:
+        raise ValueError("경영정보 칸이 들어 있어 받지 않습니다: " + ", ".join(bad[:6]) +
+                         ". 엑셀의 '사이트로 보내기' 버튼으로 복사한 내용만 붙여 넣어 주세요.")
+    df = df[[c for c in SYNC_ALLOWED_COLS if c in df.columns]]
+    df = df[df["계약번호"].astype(str).str.strip() != ""]
+    return df.reset_index(drop=True)
+
+
 def split_pm(text: str) -> tuple[str, str]:
     """엑셀 담당 PM 칸 → (담당PM, 부PM).
     '이의천(12/18~)' → 이의천 / '유준희(~11/30), 박주현(11/30~)' → 박주현(현재 담당)
@@ -2009,7 +2033,7 @@ def split_pm(text: str) -> tuple[str, str]:
 def plan_sync(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str]) -> tuple[list[dict], dict, list[dict]]:
     """통합관리 엑셀 → 사이트 동기화 계획.
 
-    - 계약·금액(프로젝트명, 계약금액)은 엑셀 값으로 갱신
+    - 계약명은 엑셀 값으로 갱신 (계약금액 등 경영정보는 받지 않음)
     - 담당PM·부PM·관리상태는 둘 다 수정 가능, 다르면 **사이트 우선**:
         사이트 값이 비었거나, 지난 동기화 뒤 사이트에서 고치지 않았으면 → 엑셀 값 반영
         지난 동기화 뒤 사이트에서 고쳤으면 → 사이트 유지 (엑셀은 내려받은 파일로 되돌려 씀)
@@ -2028,11 +2052,6 @@ def plan_sync(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str
             continue
         pm_xl, sub_xl = split_pm(r.get("담당 PM", ""))
         st_xl = STATUS_MAP.get(xl_state_raw, "진행")
-        amt = r.get("계약금액")
-        try:
-            amt_s = f"{float(amt) / 1e8:.2f}" if amt not in (None, "") and not pd.isna(amt) else ""
-        except (TypeError, ValueError):
-            amt_s = ""
         finish = to_date(r.get("준공예정일"))
         if is_new:
             row = {c: "" for c in PROJECT_COLS}
@@ -2056,8 +2075,6 @@ def plan_sync(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str
                     changes.append({"계약번호": key, "칸": col, "엑셀 값": xv, "사이트 값": f"{sv} ({row.get('수정일', '')} 수정)",
                                     "처리": "사이트 유지 · 엑셀은 내려받은 파일로 되돌려 씀"})
         row["프로젝트명"] = str(r.get("계약명", "") or row.get("프로젝트명", "")).strip()
-        if amt_s:
-            row["계약금액(억)"] = amt_s
         if finish and not str(row.get("계약준공일", "")).strip():
             row["계약준공일"] = finish.isoformat()
         row["수정일"] = stamp
@@ -2101,45 +2118,40 @@ def render_setup(io_: SheetIO, is_admin: bool, user_id: str = "") -> None:
         return
     tabs = st.tabs(["엑셀 동기화", "표준 마일스톤 · 체크리스트", "구성원", "프로젝트 목록 · 단계 지정", "프로젝트 등록"])
     with tabs[0]:
-        band("① 통합관리 엑셀 → 사이트", "계약·금액은 엑셀 기준 · 담당PM·관리상태는 다르면 사이트 우선")
-        up = st.file_uploader("통합관리 엑셀 (.xlsm)", type=["xlsm", "xlsx"], key="pmt_import_file")
-        if up is not None:
+        band("① 통합관리 엑셀 → 사이트 (계약 목록)", "계약명은 엑셀 기준 · 담당PM·관리상태는 다르면 사이트 우선 · 경영정보는 받지 않음")
+        st.caption("엑셀 PM_사이트장표 시트의 **사이트로 보내기 (복사)** 버튼(또는 Alt+F8 → PM_SiteCopy)을 누른 뒤, 아래 칸에 **Ctrl+V** 하세요. "
+                   "받는 칸: " + " · ".join(SYNC_ALLOWED_COLS) + ". 새 계약이 생기거나 담당이 바뀔 때만 하면 됩니다.")
+        pasted = st.text_area("엑셀에서 복사한 내용 붙여넣기", key="pmt_import_paste", height=140,
+                              placeholder="계약번호\t계약명\t구분\t담당 PM\t관리상태\t준공예정일\t인수인계 확인\n…")
+        db = None
+        if pasted.strip():
             try:
-                db, wk = parse_integrated_workbook(up)
+                db = parse_pasted_contracts(pasted)
             except Exception as e:
-                st.error(f"파일을 읽지 못했습니다: {e}")
-                db = None
-            if db is not None:
-                states_avail = sorted(db["관리상태"].dropna().astype(str).str.strip().unique().tolist()) if "관리상태" in db.columns else []
-                c1, c2 = st.columns([3, 1])
-                with c1:
-                    inc = st.multiselect("신규로 가져올 관리상태", states_avail,
-                                         default=[s for s in states_avail if s in ("진행", "미확인", "보류")], key="pmt_import_states",
-                                         help="이미 사이트에 있는 프로젝트는 관리상태와 관계없이 갱신합니다")
-                with c2:
-                    wk_on = st.checkbox("주간보고도 가져오기", value=True, key="pmt_import_wk", help="사이트에 없는 주차만 가져옵니다")
-                rows, summ, changes = plan_sync(db, d.projects, inc)
-                tiles([
-                    {"l": "신규 프로젝트", "v": summ["신규"], "u": "건", "tone": "main"},
-                    {"l": "계약·금액 갱신", "v": summ["갱신"], "u": "건"},
-                    {"l": "엑셀 수정 반영", "v": summ["엑셀 반영"], "u": "건"},
-                    {"l": "양쪽 수정 → 사이트 유지", "v": summ["사이트 유지"], "u": "건", "tone": "red" if summ["사이트 유지"] else ""},
-                ])
-                if changes:
-                    show_df(pd.DataFrame(changes), hide_index=True, width="stretch", height=min(360, 40 + 35 * len(changes)))
-                wrows = plan_weekly_import(wk, {r["계약번호"] for r in rows}, d.weekly) if wk_on else []
-                if wk_on:
-                    st.caption(f"주간보고 {len(wrows)}건을 새로 가져옵니다 (사이트에 이미 있는 주차는 건너뜀).")
-                if st.button("동기화 실행", type="primary", disabled=not rows, key="pmt_import_go"):
-                    keys = {r["계약번호"] for r in rows}
-                    with st.spinner("저장하는 중…"):
-                        io_.replace_rows(SHEET_PROJECTS, lambda r: str(r[0]).strip() in keys,
-                                         [[r.get(c, "") for c in PROJECT_COLS] for r in rows])
-                        if wrows:
-                            io_.replace_rows(SHEET_WEEKLY, lambda r: False, wrows)
-                    st.success(f"프로젝트 {len(rows)}건" + (f", 주간보고 {len(wrows)}건" if wrows else "") + "을 저장했습니다.")
+                st.error(f"붙여 넣은 내용을 읽지 못했습니다: {e}")
+        if db is not None and not db.empty:
+            states_avail = sorted(db["관리상태"].astype(str).str.strip().replace("", pd.NA).dropna().unique().tolist()) if "관리상태" in db.columns else []
+            inc = st.multiselect("신규로 가져올 관리상태", states_avail,
+                                 default=[s_ for s_ in states_avail if s_ in ("진행", "미확인", "보류")], key="pmt_import_states",
+                                 help="이미 사이트에 있는 프로젝트는 관리상태와 관계없이 갱신합니다")
+            rows, summ, changes = plan_sync(db, d.projects, inc)
+            tiles([
+                {"l": "신규 프로젝트", "v": summ["신규"], "u": "건", "tone": "main"},
+                {"l": "계약 갱신", "v": summ["갱신"], "u": "건"},
+                {"l": "엑셀 수정 반영", "v": summ["엑셀 반영"], "u": "건"},
+                {"l": "양쪽 수정 → 사이트 유지", "v": summ["사이트 유지"], "u": "건", "tone": "red" if summ["사이트 유지"] else ""},
+            ])
+            if changes:
+                show_df(pd.DataFrame(changes), hide_index=True, width="stretch", height=min(360, 40 + 35 * len(changes)))
+            if st.button("동기화 실행", type="primary", disabled=not rows, key="pmt_import_go"):
+                keys = {r["계약번호"] for r in rows}
+                with st.spinner("저장하는 중…"):
+                    io_.replace_rows(SHEET_PROJECTS, lambda r: str(r[0]).strip() in keys,
+                                     [[r.get(c, "") for c in PROJECT_COLS] for r in rows])
+                st.success(f"프로젝트 {len(rows)}건을 저장했습니다.")
         band("② 사이트 → 통합관리 엑셀")
-        st.caption(f"**{MENU_REPORT}** 메뉴에서 보고 주를 골라 엑셀용 파일(DB_PM주간 · DB_PM현황 · DB_PM조치 · DB_PM게이트)을 내려받습니다.")
+        st.caption(f"**{MENU_REPORT}** 메뉴에서 보고 주를 골라 파일을 내려받아 통합관리 엑셀 옆 **01.BackDB** 폴더에 저장한 뒤, "
+                   "엑셀에서 **사이트 데이터 불러오기**(Alt+F8 → PM_SiteImport)를 누르면 가장 최근 파일이 반영됩니다.")
         st.button(f"{MENU_REPORT}로 이동", key="pmt_setup_to_report", on_click=lambda: st.session_state.update(selected_menu=MENU_REPORT))
     with tabs[1]:
         st.caption("새 프로젝트에 체크리스트(마일스톤)를 만들 때 쓰는 표준 목록입니다. **적용** 칸에 적은 사업 유형에만 들어갑니다 (비우면 전체). "
