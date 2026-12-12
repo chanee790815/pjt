@@ -188,12 +188,103 @@ Private Function TableValues(ByVal w As Worksheet) As Variant
     End If
 End Function
 
+' ---- Excel -> site: copy only non-management columns ------------------------
+Private Function NmSend() As String
+    NmSend = uK("PM_~C0AC~~C774~~D2B8~~BCF4~~B0B4~~AE30~")
+End Function
+
+Private Function SendCols() As Variant
+    SendCols = Array(uK("~ACC4~~C57D~~BC88~~D638~"), uK("~ACC4~~C57D~~BA85~"), uK("~AD6C~~BD84~"), uK("~B2F4~~B2F9~ PM"), uK("~AD00~~B9AC~~C0C1~~D0DC~"), uK("~C900~~ACF5~~C608~~C815~~C77C~"), uK("~C778~~C218~~C778~~ACC4~ ~D655~~C778~"))
+End Function
+
 ' ---- public entry points -----------------------------------------------------
+' newest site weekly-report file (PM*.xlsx) in a folder, by file time; "" if none
+Private Function NewestSiteFile(ByVal folder As String) As String
+    Dim f As String, best As String, bestT As Date, t As Date
+    If Len(folder) = 0 Then Exit Function
+    If Right$(folder, 1) <> Application.PathSeparator Then folder = folder & Application.PathSeparator
+    On Error Resume Next
+    f = Dir$(folder & "PM*.xlsx")
+    Do While Len(f) > 0
+        If InStr(1, f, uK("~C8FC~~AC04~~BCF4~~ACE0~"), vbTextCompare) > 0 And Left$(f, 2) <> "~$" Then
+            t = FileDateTime(folder & f)
+            If Len(best) = 0 Or t > bestT Then best = folder & f: bestT = t
+        End If
+        f = Dir$()
+    Loop
+    NewestSiteFile = best
+End Function
+
+Private Function BackDbFolder() As String
+    BackDbFolder = ThisWorkbook.Path & Application.PathSeparator & "01.BackDB"
+End Function
+
+' 01.BackDB first (same place as the SAP files); if nothing there, ask for the file
 Public Sub PM_SiteImport()
-    Dim f As Variant
+    Dim f As Variant, p As String, ans As VbMsgBoxResult
+    p = NewestSiteFile(BackDbFolder())
+    If Len(p) > 0 Then
+        ans = MsgBox(uK("01.BackDB~C758~ ~CD5C~~C2E0~ ~C0AC~~C774~~D2B8~ ~D30C~~C77C~~C744~ ~BC18~~C601~~D569~~B2C8~~B2E4~.") & vbLf & vbLf & Mid$(p, InStrRev(p, Application.PathSeparator) + 1) & _
+                  vbLf & uK("(~C800~~C7A5~ ~C2DC~~AC01~ ") & Format$(FileDateTime(p), "yyyy-mm-dd hh:mm") & ")" & vbLf & vbLf & _
+                  uK("[~C608~] ~C774~ ~D30C~~C77C~ ~BC18~~C601~   [~C544~~B2C8~~C694~] ~B2E4~~B978~ ~D30C~~C77C~ ~ACE0~~B974~~AE30~"), vbYesNoCancel + vbQuestion, uK("~C0AC~~C774~~D2B8~ ~B370~~C774~~D130~ ~BD88~~B7EC~~C624~~AE30~"))
+        If ans = vbCancel Then Exit Sub
+        If ans = vbYes Then PM_SiteImportFrom p, True: Exit Sub
+    End If
     f = Application.GetOpenFilename("Excel (*.xlsx), *.xlsx", , uK("~C0AC~~C774~~D2B8~~C5D0~~C11C~ ~B0B4~~B824~~BC1B~~C740~ ~C8FC~~AC04~~BCF4~~ACE0~ ~D30C~~C77C~ ~C120~~D0DD~ (PM~D300~_~C8FC~~AC04~~BCF4~~ACE0~_YYYYMMDD.xlsx)"))
     If VarType(f) = vbBoolean Then Exit Sub
     PM_SiteImportFrom CStr(f), True
+End Sub
+
+Public Sub PM_SiteCopy()
+    Dim src As Variant, cols As Variant, idx() As Long, out() As Variant
+    Dim w As Worksheet, i As Long, j As Long, n As Long, nr As Long, kind As Long
+    On Error GoTo Fail
+    If Not HasSheet(ThisWorkbook, uK("DB_~D1B5~~D569~")) Then Err.Raise 5, , uK("DB_~D1B5~~D569~ ~C2DC~~D2B8~~AC00~ ~C5C6~~C2B5~~B2C8~~B2E4~.")
+    src = TableValues(ThisWorkbook.Worksheets(uK("DB_~D1B5~~D569~")))
+    If Not IsArray(src) Then Err.Raise 5, , uK("DB_~D1B5~~D569~~C774~ ~BE44~~C5B4~ ~C788~~C2B5~~B2C8~~B2E4~.")
+    cols = SendCols()
+    ReDim idx(0 To UBound(cols))
+    For j = 0 To UBound(cols)
+        idx(j) = FindCol(src, CStr(cols(j)))
+        If idx(j) = 0 Then Err.Raise 5, , uK("DB_~D1B5~~D569~~C5D0~ '") & cols(j) & uK("' ~CE78~~C774~ ~C5C6~~C2B5~~B2C8~~B2E4~.")
+    Next j
+    kind = idx(2)
+    For i = 2 To UBound(src, 1)
+        If HasV(src(i, idx(0))) And Trim$(CStr(src(i, kind))) = uK("~C9C4~~D589~~B9E4~~CD9C~") Then nr = nr + 1
+    Next i
+    ReDim out(1 To nr + 1, 1 To UBound(cols) + 1)
+    For j = 0 To UBound(cols): out(1, j + 1) = cols(j): Next j
+    n = 1
+    For i = 2 To UBound(src, 1)
+        If HasV(src(i, idx(0))) And Trim$(CStr(src(i, kind))) = uK("~C9C4~~D589~~B9E4~~CD9C~") Then
+            n = n + 1
+            For j = 0 To UBound(cols)
+                out(n, j + 1) = src(i, idx(j))
+                If IsError(out(n, j + 1)) Then out(n, j + 1) = ""
+            Next j
+            If VarType(out(n, 6)) = vbDouble Then out(n, 6) = Format$(CDate(out(n, 6)), "yyyy-mm-dd")
+            If VarType(out(n, 6)) = vbDate Then out(n, 6) = Format$(out(n, 6), "yyyy-mm-dd")
+        End If
+    Next i
+    Set w = SheetOrNew(NmSend(), False)
+    w.Cells.Clear
+    w.Cells(1, 1).Value2 = uK("'~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0BC~ ~B0B4~~C6A9~ (~ACBD~~C601~~C815~~BCF4~ ~C81C~~C678~: ~AE08~~C561~~00B7~~C6D0~~AC00~~00B7~~B9E4~~CD9C~~00B7~~CCAD~~AD6C~~00B7~~C218~~AE08~~00B7~~C2E4~~D589~~C608~~C0B0~~00B7~~C190~~C775~~C740~ ~B4E4~~C5B4~~AC00~~C9C0~ ~C54A~~C2B5~~B2C8~~B2E4~)")
+    w.Cells(1, 1).Font.Bold = True
+    w.Cells(2, 1).Value2 = uK("'~BCF5~~C0AC~~B418~~C5B4~ ~C788~~C2B5~~B2C8~~B2E4~ ~2192~ ~C0AC~~C774~~D2B8~ 04 DB ~AD00~~B9AC~ ~2192~ ~C5D1~~C140~ ~B3D9~~AE30~~D654~ ~2192~ ~BD99~~C5EC~~B123~~AE30~ ~CE78~~C5D0~ Ctrl+V")
+    w.Cells(2, 1).Font.Color = RGB(23, 111, 124)
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).NumberFormat = "@"
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).Value2 = out
+    w.Rows(4).Font.Bold = True
+    w.Columns("A:G").ColumnWidth = 14
+    w.Columns("B").ColumnWidth = 40
+    w.Activate
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).Copy
+    MsgBox uK("~ACC4~~C57D~ ") & nr & uK("~AC74~~C744~ ~BCF5~~C0AC~~D588~~C2B5~~B2C8~~B2E4~.") & vbLf & vbLf & _
+           uK("~C0AC~~C774~~D2B8~ 04 DB ~AD00~~B9AC~ ~2192~ ~C5D1~~C140~ ~B3D9~~AE30~~D654~ ~2192~ ~BD99~~C5EC~~B123~~AE30~ ~CE78~~C5D0~ Ctrl+V ~D558~~C138~~C694~.") & vbLf & _
+           uK("~BCF4~~B0B4~~B294~ ~CE78~: ~ACC4~~C57D~~BC88~~D638~ ~00B7~ ~ACC4~~C57D~~BA85~ ~00B7~ ~AD6C~~BD84~ ~00B7~ ~B2F4~~B2F9~ PM ~00B7~ ~AD00~~B9AC~~C0C1~~D0DC~ ~00B7~ ~C900~~ACF5~~C608~~C815~~C77C~ ~00B7~ ~C778~~C218~~C778~~ACC4~ ~D655~~C778~"), vbInformation, uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~")
+    Exit Sub
+Fail:
+    MsgBox uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~ ~C2E4~~D328~: ") & Err.Description, vbExclamation
 End Sub
 
 Public Sub PM_SiteView()
@@ -589,7 +680,8 @@ Private Sub BuildView()
     w.Range("B4").Font.Color = RGB(109, 130, 145)
     w.Rows(4).RowHeight = 26
     ViewButton w, "H4", "import", uK("~C0AC~~C774~~D2B8~ ~B370~~C774~~D130~ ~BD88~~B7EC~~C624~~AE30~"), "PM_SiteImport", RGB(23, 111, 124)
-    ViewButton w, "J4", "main", uK("MAIN ~D654~~BA74~~C73C~~B85C~"), "PM_SiteBackToMain", RGB(24, 57, 78)
+    ViewButton w, "J4", "send", uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~ (~BCF5~~C0AC~)"), "PM_SiteCopy", RGB(23, 111, 124)
+    ViewButton w, "L4", "main", uK("MAIN ~D654~~BA74~~C73C~~B85C~"), "PM_SiteBackToMain", RGB(24, 57, 78)
 
     ' tiles
     w.Rows(6).RowHeight = 16: w.Rows(7).RowHeight = 30
