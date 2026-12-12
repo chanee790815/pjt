@@ -47,7 +47,7 @@ PM_MENUS = [MENU_PROJECT, MENU_SETUP, MENU_DASHBOARD, MENU_REPORT]
 PROJECT_COLS = [
     "계약번호", "프로젝트명", "담당PM", "부PM", "사업유형", "설치유형", "발주처",
     "공동도급", "분담메모", "계약금액(억)", "계약일", "계약준공일", "계약종료일",
-    "개발행위만료", "발전허가만료", "지원사업만료", "관리상태", "비고", "수정일", "동기화일",
+    "개발행위만료", "발전허가만료", "지원사업만료", "REC허가기한", "REC준공기한", "관리상태", "비고", "수정일", "동기화일",
 ]
 MS_COLS = [
     "계약번호", "순번", "단계", "항목", "종류", "수행", "계획일", "실적일",
@@ -55,7 +55,7 @@ MS_COLS = [
 ]
 # 통합관리 엑셀 DB_PM주간과 맞춘 칸: 공정률 = 실제 공정률(%), 이슈·지원요청 = 주요 이슈, 경영진요청 = 경영진 요청
 WEEKLY_COLS = ["계약번호", "보고주", "금주", "차주", "이슈·지원요청", "작성자", "저장시각", "공정률", "경영진요청"]
-TPL_COLS = ["템플릿", "순번", "단계", "항목", "종류", "수행", "기준항목", "관계", "간격(일)", "키", "설명"]
+TPL_COLS = ["템플릿", "순번", "단계", "항목", "종류", "수행", "기준항목", "관계", "간격(일)", "키", "설명", "적용"]
 GATE_COLS = ["계약번호", "단계", "상태", "요청자", "요청일", "요청메모", "확인자", "확인일", "확인의견"]
 USER_COLS = ["아이디", "이름", "역할"]
 
@@ -82,8 +82,16 @@ ROLES = [ROLE_LEAD, "PM"]
 GATE_REQ, GATE_OK, GATE_NG = "요청", "승인", "반려"
 RULE_COLS = ["순번", "단계", "항목", "종류", "수행", "기준항목", "관계", "간격(일)", "키"]  # 팀장만 바꾸는 칸
 
-PROJECT_DATE_FIELDS = ["계약일", "계약준공일", "계약종료일", "개발행위만료", "발전허가만료", "지원사업만료"]
+PROJECT_DATE_FIELDS = ["계약일", "계약준공일", "계약종료일", "개발행위만료", "발전허가만료", "지원사업만료", "REC허가기한", "REC준공기한"]
+
+# REC 설비확인 기한 — 에너지공단 콜센터 확인(2026.12): 발전사업허가 2026년 안 + 준공 2027년 안이면 REC 설비확인·발급 가능.
+# 넘기면 PPA 또는 중앙계약시장 검토. 판매용(발전사업 · 공공·수상) 프로젝트에 기본 적용, 프로젝트 정보에서 바꿀 수 있음.
+REC_DEFAULTS = {"REC허가기한": "2026-12-31", "REC준공기한": "2027-12-31"}
+REC_SOURCE = "에너지공단 확인(26.12): 허가 26년 내 · 준공 27년 내 → REC 설비확인 가능"
+EXPIRY_DONE_BY = {"REC허가기한": "발전사업허가", "REC준공기한": "FINISH"}  # 이 항목 실적이 있으면 경고 안 함
 EXPIRY_FIELDS = [
+    ("REC허가기한", "REC 발전허가 기한"),
+    ("REC준공기한", "REC 준공 기한"),
     ("계약종료일", "계약기간 종료"),
     ("개발행위만료", "개발행위허가 만료"),
     ("발전허가만료", "발전사업허가 준비기간 만료"),
@@ -122,72 +130,100 @@ COLOR_LEAD = "#D6E6EB"
 #   "해당 시" 항목은 해당 없음 체크 + 사유(증빙 또는 메모)로 통과
 # ---------------------------------------------------------------------------
 
-def _t(tpl, no, stage, item, kind, actor, ref="", rel="", gap="", key="", desc=""):
-    return [tpl, no, stage, item, kind, actor, ref, rel, gap, key, desc]
+# 사업 유형 — 유형마다 게이트·공정 체크리스트가 다르다 (PM_Templates '적용' 칸)
+BIZ_POWER, BIZ_SELF, BIZ_SUPPORT, BIZ_HOUSE, BIZ_PUBLIC = "발전사업", "자가소비", "지원사업", "주택지원", "공공·수상"
+BIZ_TYPES = [BIZ_POWER, BIZ_SELF, BIZ_SUPPORT, BIZ_HOUSE, BIZ_PUBLIC]
+BIZ_DESC = {
+    BIZ_POWER: "발전사업 (RPS·PPA 판매) — 발전사업허가 · 개발행위 · 계통연계 · REC",
+    BIZ_SELF: "자가소비 (지붕·공장) — 허가·REC 없음, 한전 병렬(상계) · 공사계획 신고",
+    BIZ_SUPPORT: "지원사업 (건물·융복합) — 자가소비 + 에너지공단 협약 · 설치확인 · 모니터링 · 보조금",
+    BIZ_HOUSE: "주택지원 — 지원사업 간소화 (소규모)",
+    BIZ_PUBLIC: "공공·수상 — 발전사업 + 개발행위 심의 · 설계심의 · 점용허가",
+}
+BIZ_HINTS = [  # 프로젝트명으로 사업 유형 추정 (앞에서부터)
+    (BIZ_HOUSE, ["주택지원"]),
+    (BIZ_SUPPORT, ["건물지원", "융복합", "지원사업", "보급사업"]),
+    (BIZ_PUBLIC, ["수상", "공공", "관급"]),
+    (BIZ_SELF, ["자가소비", "자가용", "지붕", "사무동", "공장", "주차장"]),
+]
+
+_ALL = ""                                                    # 모든 유형
+_SALE = f"{BIZ_POWER}, {BIZ_PUBLIC}"                         # 판매용 발전소
+_ONSITE = f"{BIZ_SELF}, {BIZ_SUPPORT}, {BIZ_HOUSE}"          # 자가용
+_GRANT = f"{BIZ_SUPPORT}, {BIZ_HOUSE}"                       # 지원사업
+_NOT_HOUSE = f"{BIZ_POWER}, {BIZ_SELF}, {BIZ_SUPPORT}, {BIZ_PUBLIC}"
 
 
-BASE_TEMPLATE = "EPC 기본"
+def _t(tpl, no, stage, item, kind, actor, ref="", rel="", gap="", key="", desc="", ap=_ALL):
+    return [tpl, no, stage, item, kind, actor, ref, rel, gap, key, desc, ap]
+
+
+BASE_TEMPLATE = "표준"
 DEFAULT_TEMPLATES = [
     # ① 인수인계 → 인허가
     _t(BASE_TEMPLATE, 10, "인수인계", "계약 핵심조건 정리", "필수", "우리", "계약일", "기한", 7, desc="계약기간·지체상금·하자·성능보증 요약표"),
-    _t(BASE_TEMPLATE, 20, "인수인계", "기간·만료일 입력", "필수", "우리", "계약일", "기한", 7, desc="프로젝트 정보에 계약·개발행위·발전허가·지원사업 날짜 입력"),
-    _t(BASE_TEMPLATE, 30, "인수인계", "공동도급 책임 분담표", "필수", "우리·구성사", "계약일", "기한", 14, desc="해당 시 · 단독이면 해당 없음"),
-    _t(BASE_TEMPLATE, 40, "인수인계", "승인 실행예산", "필수", "우리", "계약일", "기한", 14, desc="승인 문서번호"),
+    _t(BASE_TEMPLATE, 20, "인수인계", "기간·만료일 입력", "필수", "우리", "계약일", "기한", 7, desc="프로젝트 정보에 계약·허가·지원사업 날짜 입력"),
+    _t(BASE_TEMPLATE, 30, "인수인계", "공동도급 책임 분담표", "필수", "우리·구성사", "계약일", "기한", 14, desc="단독이면 해당 없음", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 40, "인수인계", "승인 실행예산", "필수", "우리", "계약일", "기한", 14, desc="승인 문서번호", ap=_NOT_HOUSE),
     _t(BASE_TEMPLATE, 50, "인수인계", "마일스톤 계획일 입력", "필수", "우리", "계약일", "기한", 14, desc="공정표 계획일 입력 완료"),
-    _t(BASE_TEMPLATE, 60, "인수인계", "초기 리스크 3가지", "필수", "우리", "계약일", "기한", 14, desc="리스크 메모"),
+    _t(BASE_TEMPLATE, 60, "인수인계", "초기 리스크 3가지", "필수", "우리", "계약일", "기한", 14, desc="리스크 메모", ap=_NOT_HOUSE),
     # ② 인허가 → 설계·발주
-    _t(BASE_TEMPLATE, 110, "인허가", "발전사업허가", "필수", "우리", desc="허가증 번호, 준비기간 만료일"),
-    _t(BASE_TEMPLATE, 120, "인허가", "개발행위허가", "필수", "인허가청", desc="허가번호, 만료일"),
-    _t(BASE_TEMPLATE, 130, "인허가", "계통연계 신청·용량 회신", "필수", "한전", desc="한전 접수번호, 회신 공문"),
-    _t(BASE_TEMPLATE, 140, "인허가", "허가 조건 정리", "필수", "우리", desc="조건부 허가 내용 목록"),
-    _t(BASE_TEMPLATE, 150, "인허가", "지원사업 선정·협약", "필수", "우리", desc="해당 시 · 협약서"),
-    _t(BASE_TEMPLATE, 160, "인허가", "PPA·REC 계약", "필수", "발주처", desc="해당 시 · 계약서"),
+    _t(BASE_TEMPLATE, 110, "인허가", "발전사업허가", "필수", "우리", "REC허가기한", "기한", 0, desc="허가증 번호, 준비기간 만료일 · REC 받으려면 26년 안에 허가", ap=_SALE),
+    _t(BASE_TEMPLATE, 120, "인허가", "개발행위허가", "필수", "인허가청", desc="허가번호, 만료일", ap=_SALE),
+    _t(BASE_TEMPLATE, 130, "인허가", "계통연계 신청·용량 회신", "필수", "한전", desc="한전 접수번호, 회신 공문", ap=_SALE),
+    _t(BASE_TEMPLATE, 135, "인허가", "한전 병렬(상계) 신청", "필수", "우리·한전", desc="자가용 병렬·역송 여부, 한전 접수번호", ap=_ONSITE),
+    _t(BASE_TEMPLATE, 140, "인허가", "허가 조건 정리", "필수", "우리", desc="조건부 허가 내용 목록", ap=_SALE),
+    _t(BASE_TEMPLATE, 141, "인허가", "개발행위 심의", "기준", "인허가청", ap=BIZ_PUBLIC),
+    _t(BASE_TEMPLATE, 142, "인허가", "설계심의·내역 확정", "기준", "발주처", "개발행위 심의", "선행", 30, ap=BIZ_PUBLIC),
+    _t(BASE_TEMPLATE, 143, "인허가", "계약금액 변경", "돈", "발주처", "설계심의·내역 확정", "선행", 30, ap=BIZ_PUBLIC),
+    _t(BASE_TEMPLATE, 144, "인허가", "산지전용·도로점용 허가", "기준", "인허가청", desc="해당 시", ap=BIZ_PUBLIC),
+    _t(BASE_TEMPLATE, 150, "인허가", "지원사업 선정·협약", "필수", "우리", desc="에너지공단·지자체 협약서", ap=_GRANT),
+    _t(BASE_TEMPLATE, 155, "인허가", "설치계획서 제출·승인", "필수", "우리", desc="에너지공단 설치계획 승인", ap=_GRANT),
+    _t(BASE_TEMPLATE, 160, "인허가", "PPA·REC 계약", "필수", "발주처", desc="계약서", ap=BIZ_POWER),
     # ③ 설계·발주 → 시공 (발주 전 검증)
-    _t(BASE_TEMPLATE, 210, "설계·발주", "구조안전 검토", "필수", "설계", "착공", "기한", -14, desc="구조검토서 번호"),
+    _t(BASE_TEMPLATE, 210, "설계·발주", "구조안전 검토", "필수", "설계", "착공 (착공계 제출)", "기한", -14, desc="구조검토서 번호 · 지붕은 건축물 하중 확인"),
     _t(BASE_TEMPLATE, 220, "설계·발주", "전기설계", "필수", "우리", "기자재 발주", "기한", -7, desc="직병렬·인버터 입력조건 검토, 설계사 회신 메일 날짜 (사고 사례)"),
-    _t(BASE_TEMPLATE, 230, "설계·발주", "수배전반 사양·한전 협의", "필수", "우리·한전", "기자재 발주", "기한", -7, desc="협의록"),
-    _t(BASE_TEMPLATE, 240, "설계·발주", "도면 최종 승인본", "필수", "발주처", "착공", "기한", -7, desc="승인 도면 Rev 번호"),
-    _t(BASE_TEMPLATE, 250, "설계·발주", "기자재 사양 승인", "필수", "우리", "기자재 발주", "기한", -7, desc="모듈·인버터 승인원"),
+    _t(BASE_TEMPLATE, 230, "설계·발주", "수배전반 사양·한전 협의", "필수", "우리·한전", "기자재 발주", "기한", -7, desc="협의록 · 기존 수전설비 연계 확인", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 240, "설계·발주", "도면 최종 승인본", "필수", "발주처", "착공 (착공계 제출)", "기한", -7, desc="승인 도면 Rev 번호", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 250, "설계·발주", "기자재 사양 승인", "필수", "우리", "기자재 발주", "기한", -7, desc="모듈·인버터 승인원 · 지원사업은 인증 제품 확인"),
     _t(BASE_TEMPLATE, 260, "설계·발주", "기자재 발주", "필수", "우리", desc="PO 번호 · 확정 납기는 입고 계획일에 입력"),
+    _t(BASE_TEMPLATE, 265, "설계·발주", "공사계획 신고(인가)", "필수", "우리", "착공 (착공계 제출)", "기한", -14, desc="전기설비 공사계획 신고 · 대상 용량 확인", ap=_NOT_HOUSE),
     # ④ 시공 → 검사
     _t(BASE_TEMPLATE, 310, "시공", "착공 (착공계 제출)", "필수", "시공", desc="착공계 제출 공문"),
-    _t(BASE_TEMPLATE, 320, "시공", "안전관리계획·위험성평가", "필수", "시공", "착공 (착공계 제출)", "기한", 0, desc="계획서"),
+    _t(BASE_TEMPLATE, 320, "시공", "안전관리계획·위험성평가", "필수", "시공", "착공 (착공계 제출)", "기한", 0, desc="계획서", ap=_NOT_HOUSE),
     _t(BASE_TEMPLATE, 330, "시공", "모듈·인버터 입고", "기준", "우리", "기자재 발주", "선행", 42, desc="간격 = 표준 납기(일)"),
-    _t(BASE_TEMPLATE, 340, "시공", "수배전반 입고", "기준", "우리", "기자재 발주", "선행", 56, desc="간격 = 표준 납기(일)"),
-    _t(BASE_TEMPLATE, 350, "시공", "기자재 입고 검수", "필수", "우리", "수배전반 입고", "기한", 3, desc="모듈·인버터·수배전반 검수서"),
+    _t(BASE_TEMPLATE, 340, "시공", "수배전반 입고", "기준", "우리", "기자재 발주", "선행", 56, desc="간격 = 표준 납기(일)", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 350, "시공", "기자재 입고 검수", "필수", "우리", "모듈·인버터 입고", "기한", 3, desc="모듈·인버터·수배전반 검수서"),
     _t(BASE_TEMPLATE, 360, "시공", "설계 변경 기록", "필수", "우리·설계", desc="해당 시 · 변경 도면·승인"),
-    _t(BASE_TEMPLATE, 370, "시공", "기성 청구", "돈", "우리", desc="청구 문서번호"),
-    _t(BASE_TEMPLATE, 380, "시공", "펀치리스트 작성", "필수", "시공", "사용전검사", "기한", -14, desc="펀치리스트"),
+    _t(BASE_TEMPLATE, 370, "시공", "기성 청구", "돈", "우리", desc="청구 문서번호", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 380, "시공", "펀치리스트 작성", "필수", "시공", "사용전검사", "기한", -14, desc="펀치리스트", ap=_NOT_HOUSE),
     # ⑤ 검사 → 준공·정산
     _t(BASE_TEMPLATE, 410, "검사", "사용전검사 서류 준비", "필수", "우리", "사용전검사", "기한", -7, desc="서류 목록"),
-    _t(BASE_TEMPLATE, 420, "검사", "사용전검사", "필수", "우리", "수배전반 입고", "선행", 7, desc="합격증 번호"),
+    _t(BASE_TEMPLATE, 420, "검사", "사용전검사", "필수", "우리", "기자재 입고 검수", "선행", 14, desc="합격증 번호"),
     _t(BASE_TEMPLATE, 430, "검사", "한전 연계·계량기 봉인", "필수", "한전", "사용전검사", "선행", 5, desc="연계 일자"),
     _t(BASE_TEMPLATE, 440, "검사", "시운전·성능 확인", "필수", "시공", "한전 연계·계량기 봉인", "기한", 3, desc="시운전 기록"),
-    _t(BASE_TEMPLATE, 450, "검사", "정밀안전진단", "필수", "시공", desc="해당 시 · 진단서"),
+    _t(BASE_TEMPLATE, 445, "검사", "설치확인 신청", "필수", "우리", "한전 연계·계량기 봉인", "선행", 7, desc="에너지공단 설치확인 · 확인서 번호", ap=_GRANT),
+    _t(BASE_TEMPLATE, 446, "검사", "모니터링(RTU) 연계 확인", "필수", "시공", "한전 연계·계량기 봉인", "기한", 7, desc="모니터링 연계 화면·확인 메일", ap=_GRANT),
+    _t(BASE_TEMPLATE, 450, "검사", "정밀안전진단", "필수", "시공", desc="해당 시 · 진단서", ap=_SALE),
     # ⑥ 준공·정산 → 수금
-    _t(BASE_TEMPLATE, 510, "준공·정산", "펀치리스트 종결", "필수", "시공", "준공검사·준공계", "기한", -7, desc="종결 확인서"),
+    _t(BASE_TEMPLATE, 510, "준공·정산", "펀치리스트 종결", "필수", "시공", "준공검사·준공계", "기한", -7, desc="종결 확인서", ap=_NOT_HOUSE),
     _t(BASE_TEMPLATE, 520, "준공·정산", "준공검사·준공계", "필수", "발주처", "한전 연계·계량기 봉인", "선행", 7, key=FINISH_KEY, desc="준공 확인서"),
     _t(BASE_TEMPLATE, 530, "준공·정산", "준공도서 제출", "필수", "우리", "준공검사·준공계", "기한", 14, desc="준공도면·매뉴얼 제출 공문"),
     _t(BASE_TEMPLATE, 540, "준공·정산", "하자보증증권 발행", "필수", "우리", "준공검사·준공계", "기한", 14, desc="증권 번호"),
-    _t(BASE_TEMPLATE, 550, "준공·정산", "실행예산 대비 정산", "필수", "우리", "준공검사·준공계", "기한", 30, desc="정산서"),
-    _t(BASE_TEMPLATE, 560, "준공·정산", "설비확인·REC", "필수", "우리", "준공검사·준공계", "선행", 7, desc="해당 시 · 설비확인서"),
+    _t(BASE_TEMPLATE, 550, "준공·정산", "실행예산 대비 정산", "필수", "우리", "준공검사·준공계", "기한", 30, desc="정산서", ap=_NOT_HOUSE),
+    _t(BASE_TEMPLATE, 560, "준공·정산", "설비확인·REC", "필수", "우리", "준공검사·준공계", "선행", 7, desc="설비확인서", ap=_SALE),
     _t(BASE_TEMPLATE, 570, "준공·정산", "10분 회고", "필수", "우리", "준공검사·준공계", "기한", 14, desc="잘된 점, 다음에 체크리스트에 추가할 항목"),
     # ⑦ 수금 → 관리종료
     _t(BASE_TEMPLATE, 610, "수금", "잔금 청구", "돈", "우리", "준공검사·준공계", "선행", 7, desc="청구 문서번호"),
     _t(BASE_TEMPLATE, 620, "수금", "잔금 수금", "돈", "발주처", "잔금 청구", "선행", 30, desc="입금 확인"),
-    _t(BASE_TEMPLATE, 630, "수금", "유보금·보증금 반환 일정", "필수", "우리", desc="일정 메모"),
+    _t(BASE_TEMPLATE, 625, "수금", "보조금 정산", "돈", "우리", "준공검사·준공계", "선행", 30, desc="보조금 정산 서류 제출 · 입금 확인", ap=_GRANT),
+    _t(BASE_TEMPLATE, 630, "수금", "유보금·보증금 반환 일정", "필수", "우리", desc="일정 메모", ap=_NOT_HOUSE),
     _t(BASE_TEMPLATE, 640, "수금", "하자 대응 연락처 인계", "필수", "우리", desc="O&M 인계 메모"),
     # 상시 — 단계와 무관, 기한 경고로 관리
+    _t(BASE_TEMPLATE, 905, "상시", "REC 판매 방식 판단", "필수", "우리", "REC준공기한", "기한", -90,
+       desc="27년 안 준공이 어려우면 PPA·중앙계약시장 검토 후 실적일 입력 (에너지공단 확인 26.12)", ap=_SALE),
     _t(BASE_TEMPLATE, 910, "상시", "계약기간 종료 검토", "필수", "우리", "계약종료일", "기한", -30, desc="변경계약 여부 판단 후 실적일 입력 (사고 사례)"),
-    # 추가 세트
-    _t("공공·수상", 141, "인허가", "개발행위 심의", "기준", "인허가청"),
-    _t("공공·수상", 142, "인허가", "설계심의·내역 확정", "기준", "발주처", "개발행위 심의", "선행", 30),
-    _t("공공·수상", 143, "인허가", "계약금액 변경", "돈", "발주처", "설계심의·내역 확정", "선행", 30),
-    _t("공공·수상", 144, "인허가", "산지전용·도로점용 허가", "기준", "인허가청"),
-    _t("공공·수상", 265, "설계·발주", "공사계획 신고", "필수", "우리", "착공 (착공계 제출)", "기한", -14),
-    _t("지원사업", 920, "상시", "지원사업 기간 연장 판단", "필수", "우리", "지원사업만료", "기한", -60),
-    _t("지원사업", 630, "수금", "보조금 정산", "돈", "우리", "준공검사·준공계", "선행", 30),
-    _t("PPA·자가소비", 435, "검사", "역송병렬 신청", "필수", "우리", "한전 연계·계량기 봉인", "기한", -30),
+    _t(BASE_TEMPLATE, 920, "상시", "지원사업 기간 연장 판단", "필수", "우리", "지원사업만료", "기한", -60, desc="기간 내 준공이 어려우면 연장 신청", ap=_GRANT),
 ]
 
 # ---------------------------------------------------------------------------
@@ -456,6 +492,17 @@ def compute_project(ms: pd.DataFrame, project: dict, today: dt.date) -> pd.DataF
     return df
 
 
+def with_rec_defaults(project: dict) -> dict:
+    """판매용(발전사업 · 공공·수상) 프로젝트는 REC 기한이 비어 있으면 기본값을 쓴다 (계산용, 시트는 그대로)."""
+    if str(project.get("사업유형", "")).strip() not in (BIZ_POWER, BIZ_PUBLIC):
+        return project
+    out = dict(project)
+    for f, v in REC_DEFAULTS.items():
+        if not str(out.get(f, "") or "").strip():
+            out[f] = v
+    return out
+
+
 def project_alerts(project: dict, computed: pd.DataFrame, today: dt.date) -> list[dict]:
     """계약 준공 여유 · 만료 임박 경고."""
     alerts = []
@@ -472,9 +519,20 @@ def project_alerts(project: dict, computed: pd.DataFrame, today: dt.date) -> lis
     contract_end = to_date(project.get("계약종료일"))
     if finish and contract_end and finish > contract_end:
         alerts.append({"구분": "계약기간 초과", "날짜": contract_end, "내용": f"예상 준공 {fmt_d(finish)}이 계약기간을 넘김", "등급": 2})
+    done = {}
+    if not computed.empty:
+        for _, r in computed.iterrows():
+            if to_date(r.get("실적일")) or is_na(r.get("해당없음")):
+                done[str(r["항목"]).strip()] = True
+                if str(r.get("키", "")).upper() == FINISH_KEY:
+                    done[FINISH_KEY] = True
+    rec_end = to_date(project.get("REC준공기한"))
+    if finish and rec_end and finish > rec_end and not done.get(FINISH_KEY):
+        alerts.append({"구분": "REC 준공 기한 초과", "날짜": rec_end,
+                       "내용": f"예상 준공 {fmt_d(finish)} — REC 설비확인 불가, PPA·중앙계약시장 검토", "등급": 2})
     for field, label in EXPIRY_FIELDS:
         d = to_date(project.get(field))
-        if not d:
+        if not d or done.get(EXPIRY_DONE_BY.get(field, "")):
             continue
         left = (d - today).days
         if left < 0:
@@ -513,11 +571,40 @@ def next_milestone(comp: pd.DataFrame) -> Optional[dict]:
     return best
 
 
-def build_from_templates(templates: pd.DataFrame, chosen: list[str], key: str) -> list[list[str]]:
-    """선택한 템플릿 세트로 PM_Milestones 행 생성."""
-    t = templates[templates["템플릿"].isin(chosen)].copy()
+INPUT_COLS = ["계획일", "실적일", "증빙", "검토자", "메모", "해당없음"]  # PM 입력 칸 (다시 만들 때 옮김)
+
+
+def guess_biz(project: dict) -> str:
+    """프로젝트 사업유형 칸 → 없으면 프로젝트명으로 추정 → 그래도 없으면 발전사업."""
+    cur = str(project.get("사업유형", "")).strip()
+    if cur in BIZ_TYPES:
+        return cur
+    text = " ".join(str(project.get(c, "")) for c in ("사업유형", "프로젝트명", "설치유형"))
+    for biz, hints in BIZ_HINTS:
+        if any(h in text for h in hints):
+            return biz
+    return BIZ_POWER
+
+
+def applies(ap, biz: str) -> bool:
+    """PM_Templates '적용' 칸: 비었거나 '전체'면 모든 유형, 아니면 쉼표로 나열한 유형만."""
+    text = str(ap or "").strip()
+    return not text or text == "전체" or biz in [x.strip() for x in text.split(",")]
+
+
+def build_from_templates(templates: pd.DataFrame, biz: str, key: str, skip: Optional[set] = None,
+                         carry: Optional[dict] = None) -> list[list[str]]:
+    """사업 유형에 맞는 표준 항목으로 PM_Milestones 행 생성.
+    skip  = 이미 있는 항목명(건너뜀)
+    carry = 항목명 → 기존 행: 계획일·실적일·증빙·검토자·메모·해당없음을 옮겨 담는다 (다시 만들기)."""
+    t = templates.copy()
+    if "적용" not in t.columns:
+        t["적용"] = ""
+    t = t[t["적용"].apply(lambda v: applies(v, biz))]
     t["_no"] = t["순번"].apply(lambda v: to_int(v, 9999))
     t = t.sort_values("_no", kind="stable").drop_duplicates(subset=["항목"], keep="first")
+    if skip:
+        t = t[~t["항목"].astype(str).str.strip().isin(skip)]
     stamp = now_kst_str()
     rows = []
     for _, r in t.iterrows():
@@ -527,8 +614,18 @@ def build_from_templates(templates: pd.DataFrame, chosen: list[str], key: str) -
             "수행": r["수행"], "기준항목": r["기준항목"], "관계": r["관계"], "간격(일)": r["간격(일)"],
             "메모": r.get("설명", ""), "키": r["키"], "수정일": stamp,
         })
+        old = (carry or {}).get(str(r["항목"]).strip())
+        if old is not None:
+            for c in INPUT_COLS:
+                v = cell_str(old.get(c, ""))
+                if v.strip():
+                    row[c] = v
         rows.append([cell_str(row[c]) for c in MS_COLS])
     return rows
+
+
+def has_input(r) -> bool:
+    return any(cell_str(r.get(c, "")).strip() for c in ("계획일", "실적일", "증빙", "검토자")) or is_na(r.get("해당없음"))
 
 # ---------------------------------------------------------------------------
 # 게이트
@@ -766,7 +863,7 @@ def compute_all(projects: pd.DataFrame, d: Data, today: dt.date) -> dict:
     groups = {k: g for k, g in d.ms.groupby("계약번호")} if not d.ms.empty else {}
     for _, p in projects.iterrows():
         key = str(p["계약번호"]).strip()
-        pdict = p.to_dict()
+        pdict = with_rec_defaults(p.to_dict())
         comp = compute_project(groups.get(key, pd.DataFrame(columns=MS_COLS)), pdict, today)
         fin, slack = finish_slack(pdict, comp)
         out[key] = {
@@ -1464,7 +1561,10 @@ def _project_form(io_: SheetIO, project: dict, is_new: bool = False) -> None:
             state_v = str(project.get("관리상태", "")) or "진행"
             state = st.selectbox("관리상태", STATES, index=STATES.index(state_v) if state_v in STATES else 0)
         with c2:
-            biz = st.text_input("사업 유형", value=str(project.get("사업유형", "")), help="예: 자가소비, RPS, 지원사업, 공공·수상")
+            biz_v = str(project.get("사업유형", "")).strip()
+            biz_opts = [""] + BIZ_TYPES + ([biz_v] if biz_v and biz_v not in BIZ_TYPES else [])
+            biz = st.selectbox("사업 유형", biz_opts, index=biz_opts.index(biz_v) if biz_v in biz_opts else 0,
+                               help="유형을 바꿔도 체크리스트는 그대로입니다. 체크리스트까지 바꾸려면 상단 '체크리스트 관리'에서 다시 만들기")
             inst = st.text_input("설치 유형", value=str(project.get("설치유형", "")))
             client = st.text_input("발주처", value=str(project.get("발주처", "")))
             jv_opts = ["", "단독", "공동(주관)", "공동(구성원)"]
@@ -1474,7 +1574,8 @@ def _project_form(io_: SheetIO, project: dict, is_new: bool = False) -> None:
         with c3:
             dates = {}
             for f in PROJECT_DATE_FIELDS:
-                dates[f] = st.date_input(f, value=to_date(project.get(f)), format="YYYY-MM-DD", key=f"{fkey}_{f}")
+                dates[f] = st.date_input(f, value=to_date(project.get(f)), format="YYYY-MM-DD", key=f"{fkey}_{f}",
+                                         help=(f"비우면 발전사업 · 공공·수상은 {REC_DEFAULTS[f]} 적용 — {REC_SOURCE}" if f in REC_DEFAULTS else None))
         share = st.text_area("공동도급 분담 (설계 / 시공 / 기자재 / 인허가 / 발주처 대응)", value=str(project.get("분담메모", "")), height=70)
         memo = st.text_area("비고", value=str(project.get("비고", "")), height=60)
         ok = st.form_submit_button("프로젝트 정보 저장", type="primary")
@@ -1497,6 +1598,111 @@ def _project_form(io_: SheetIO, project: dict, is_new: bool = False) -> None:
         if is_new:
             st.session_state["pmt_project"] = no
         st.rerun()
+
+
+def _save_biz(io_: SheetIO, p: dict, biz: str) -> None:
+    if str(p.get("사업유형", "")).strip() == biz:
+        return
+    row = {c: p.get(c, "") for c in PROJECT_COLS}
+    row["사업유형"], row["수정일"] = biz, now_kst_str()
+    key = str(p["계약번호"]).strip()
+    io_.replace_rows(SHEET_PROJECTS, lambda r: str(r[0]).strip() == key, [[row[c] for c in PROJECT_COLS]])
+
+
+def _stage_counts(rows: list[list[str]]) -> str:
+    i = MS_COLS.index("단계")
+    cnt = {}
+    for r in rows:
+        cnt[r[i]] = cnt.get(r[i], 0) + 1
+    return " · ".join(f"{stage_label(s) if s in STAGE_NO else s} {cnt[s]}" for s in STAGES if s in cnt)
+
+
+def _template_picker(io_: SheetIO, d: Data, who: Who, key: str, p: dict, ms_proj: pd.DataFrame, gs: dict) -> None:
+    """사업 유형별 체크리스트 만들기 · 빠진 항목 추가 · 다시 만들기 · 초기화."""
+    if d.tpl.empty:
+        st.warning(f"PM_Templates 시트가 비어 있습니다. {MENU_SETUP} → 표준 마일스톤에서 확인하세요.")
+        return
+    new = ms_proj.empty
+    owner = who.lead or (who.name and (who.name == str(p.get("담당PM", "")).strip() or who.name in pm_names(p.get("부PM"))))
+    cur_biz = str(p.get("사업유형", "")).strip()
+    box = st.container(border=True) if new else st.expander(
+        f"🔧 체크리스트 관리 · 사업 유형 {cur_biz or '미지정'} — 유형 변경 · 다시 만들기 · 초기화", expanded=False)
+    with box:
+        if new:
+            st.markdown("**체크리스트(마일스톤) 만들기** · 사업 유형에 따라 게이트·공정 항목이 달라집니다.")
+        biz = st.selectbox("사업 유형", BIZ_TYPES, index=BIZ_TYPES.index(guess_biz(p)), key=f"pmt_biz_{key}",
+                           format_func=lambda b: BIZ_DESC.get(b, b))
+        if new:
+            rows = build_from_templates(d.tpl, biz, key)
+            st.caption(f"{len(rows)}개 항목 — {_stage_counts(rows)}")
+            if st.button(f"체크리스트 생성 ({len(rows)}개)", type="primary", key=f"pmt_tpl_go_{key}", disabled=not rows):
+                with st.spinner("저장 중…"):
+                    io_.replace_rows(SHEET_MS, lambda r: str(r[0]).strip() == key, rows)
+                    _save_biz(io_, p, biz)
+                st.success(f"{len(rows)}개 항목을 만들었습니다. 계획일과 근거를 입력하세요.")
+                st.rerun()
+            return
+
+        old = {str(r["항목"]).strip(): r.to_dict() for _, r in ms_proj.iterrows()}
+        target = build_from_templates(d.tpl, biz, key)
+        target_names = {r[MS_COLS.index("항목")] for r in target}
+        missing = [r for r in target if r[MS_COLS.index("항목")] not in old]
+        dropped = [n for n in old if n not in target_names]
+        dropped_input = [n for n in dropped if has_input(old[n])]
+        kept_input = [n for n in old if n in target_names and has_input(old[n])]
+        actions = ["빠진 항목만 추가", "사업 유형에 맞게 다시 만들기", "완전 초기화"]
+        act = st.radio("작업", actions, horizontal=True, key=f"pmt_tpl_act_{key}",
+                       captions=["지금 항목·입력은 그대로 두고 표준에서 빠진 것만 붙입니다",
+                                 "이 유형의 표준 목록으로 바꿉니다 · 같은 항목의 입력은 옮깁니다",
+                                 "체크리스트를 모두 지우고 처음부터 만듭니다"])
+        if act == actions[0]:
+            if missing:
+                st.caption(f"추가될 {len(missing)}개: " + ", ".join(r[MS_COLS.index("항목")] for r in missing[:15]) + (" …" if len(missing) > 15 else ""))
+            else:
+                st.caption("이 유형의 표준 항목이 모두 들어 있습니다.")
+            if st.button(f"빠진 항목 추가 ({len(missing)}개)", type="primary", disabled=not missing, key=f"pmt_tpl_add_{key}"):
+                with st.spinner("저장 중…"):
+                    io_.replace_rows(SHEET_MS, lambda r: False, missing)
+                    _save_biz(io_, p, biz)
+                st.success(f"{len(missing)}개 항목을 추가했습니다.")
+                st.rerun()
+        elif act == actions[1]:
+            st.caption(f"새 목록 {len(target)}개 — {_stage_counts(target)}")
+            if kept_input:
+                st.caption(f"입력을 옮기는 항목 {len(kept_input)}개: " + ", ".join(kept_input[:10]) + (" …" if len(kept_input) > 10 else ""))
+            if dropped:
+                (st.warning if dropped_input else st.caption)(
+                    f"새 목록에 없어 빠지는 항목 {len(dropped)}개: " + ", ".join(dropped)
+                    + (f" — 이 중 입력이 있는 항목: {', '.join(dropped_input)}" if dropped_input else ""))
+            ok = st.checkbox("위 내용대로 다시 만듭니다", key=f"pmt_tpl_rb_ok_{key}", disabled=not owner)
+            if not owner:
+                st.caption("담당 PM 또는 팀장만 다시 만들 수 있습니다.")
+            if st.button("다시 만들기", type="primary", disabled=not (owner and ok), key=f"pmt_tpl_rb_{key}"):
+                rows = build_from_templates(d.tpl, biz, key, carry=old)
+                with st.spinner("저장 중…"):
+                    io_.replace_rows(SHEET_MS, lambda r: str(r[0]).strip() == key, rows)
+                    _save_biz(io_, p, biz)
+                st.session_state.pop(f"pmt_tpl_rb_ok_{key}", None)
+                st.success(f"{biz} 기준 {len(rows)}개 항목으로 다시 만들었습니다.")
+                st.rerun()
+        else:
+            n_in = sum(1 for n in old if has_input(old[n]))
+            st.warning(f"마일스톤 {len(old)}개를 모두 지웁니다" + (f" (입력이 있는 항목 {n_in}개 포함)" if n_in else "")
+                       + ". 지운 뒤 사업 유형을 골라 새로 만듭니다. 주간보고는 지워지지 않습니다.")
+            g_reset = st.checkbox(f"게이트 기록도 초기화 (현재 단계 {stage_label(gs['current']) if gs['current'] != END_STAGE else END_STAGE} → ① 인수인계)",
+                                  key=f"pmt_tpl_rs_gate_{key}", disabled=not owner)
+            ok = st.checkbox("초기화합니다", key=f"pmt_tpl_rs_ok_{key}", disabled=not owner)
+            if not owner:
+                st.caption("담당 PM 또는 팀장만 초기화할 수 있습니다.")
+            if st.button("완전 초기화", disabled=not (owner and ok), key=f"pmt_tpl_rs_{key}"):
+                with st.spinner("지우는 중…"):
+                    io_.replace_rows(SHEET_MS, lambda r: str(r[0]).strip() == key, [])
+                    if g_reset:
+                        io_.replace_rows(SHEET_GATES, lambda r: str(r[0]).strip() == key, [])
+                for k in (f"pmt_tpl_rs_ok_{key}", f"pmt_tpl_rs_gate_{key}", f"pmt_tpl_act_{key}"):
+                    st.session_state.pop(k, None)
+                st.success("초기화했습니다. 사업 유형을 골라 체크리스트를 새로 만드세요.")
+                st.rerun()
 
 
 def render_project(io_: SheetIO, user_id: str = "") -> None:
@@ -1551,23 +1757,7 @@ def render_project(io_: SheetIO, user_id: str = "") -> None:
         (st.error if a["등급"] == 2 else st.warning)(f"**{a['구분']}** {fmt_d(a['날짜'])} — {a['내용']}")
     stage_bar(gs)
 
-    if ms_proj.empty:
-        st.info("이 프로젝트에는 아직 마일스톤(체크리스트)이 없습니다. 표준 마일스톤으로 시작하세요.")
-        tpl_names = [t for t in d.tpl["템플릿"].astype(str).unique().tolist() if t]
-        if not tpl_names:
-            st.warning(f"PM_Templates 시트가 비어 있습니다. {MENU_SETUP} → 표준 마일스톤에서 확인하세요.")
-        else:
-            c1, c2 = st.columns([1, 2])
-            with c1:
-                base = st.selectbox("기본 세트", tpl_names, index=tpl_names.index(BASE_TEMPLATE) if BASE_TEMPLATE in tpl_names else 0, key=f"pmt_tpl_base_{key}")
-            with c2:
-                extra = st.multiselect("추가 세트 (사업 유형에 맞게)", [t for t in tpl_names if t != base], key=f"pmt_tpl_extra_{key}")
-            if st.button("표준 마일스톤 생성", type="primary", key=f"pmt_tpl_go_{key}"):
-                rows = build_from_templates(d.tpl, [base] + extra, key)
-                with st.spinner("생성 중…"):
-                    io_.replace_rows(SHEET_MS, lambda r: str(r[0]).strip() == key, rows)
-                st.success(f"{len(rows)}개 마일스톤을 만들었습니다. 계획일과 근거를 입력하세요.")
-                st.rerun()
+    _template_picker(io_, d, who, key, p, ms_proj, gs)
 
     tab_gate, tab_g, tab_e, tab_w, tab_i = st.tabs(["게이트", "공정표", "마일스톤 입력", "주간 업무보고", "프로젝트 정보"])
     with tab_gate:
@@ -1586,7 +1776,7 @@ def render_project(io_: SheetIO, user_id: str = "") -> None:
             show_df(show, hide_index=True, width="stretch", height=min(700, 40 + 35 * len(show)),
                          column_config={c: st.column_config.DateColumn(format="YY.MM.DD") for c in ("기한일", "예상일", "실적일")})
     with tab_e:
-        _milestone_editor(io_, who, key, ms_proj, p, today)
+        _milestone_editor(io_, who, key, ms_proj, x["project"], today)
     with tab_w:
         _weekly_panel(io_, who, key, d.weekly, comp, x)
     with tab_i:
@@ -1744,6 +1934,9 @@ def render_report(io_: SheetIO, user_id: str = "") -> None:
     fname = f"PM팀_주간보고_{week.strftime('%Y%m%d')}.xlsx"
     st.download_button(f"엑셀 내려받기 · {fname}", data=build_xlsx(report, week), file_name=fname, type="primary",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="pmt_rep_dl")
+    st.caption("통합관리 엑셀에 반영: 엑셀에서 Alt+F8 → **PM_SiteImport** → 내려받은 파일 선택. "
+               "DB_PM주간에 이번 주 보고가 합쳐지고(같은 계약·보고일은 사이트 내용으로 덮어씀) "
+               "**PM_사이트장표** 시트에 이 화면과 같은 장표가 만들어집니다. 관리상태 '관리종료'는 엑셀에서 '준공'으로 들어갑니다.")
 
     band("① 주간보고", "DB_PM주간과 같은 칸 순서 · 미작성은 붉은 행")
     if wk.empty:
@@ -1949,7 +2142,8 @@ def render_setup(io_: SheetIO, is_admin: bool, user_id: str = "") -> None:
         st.caption(f"**{MENU_REPORT}** 메뉴에서 보고 주를 골라 엑셀용 파일(DB_PM주간 · DB_PM현황 · DB_PM조치 · DB_PM게이트)을 내려받습니다.")
         st.button(f"{MENU_REPORT}로 이동", key="pmt_setup_to_report", on_click=lambda: st.session_state.update(selected_menu=MENU_REPORT))
     with tabs[1]:
-        st.caption("새 프로젝트에 체크리스트(마일스톤)를 만들 때 쓰는 표준 목록입니다. 종류 **필수** = 실적일 + 증빙 + 검토자, "
+        st.caption("새 프로젝트에 체크리스트(마일스톤)를 만들 때 쓰는 표준 목록입니다. **적용** 칸에 적은 사업 유형에만 들어갑니다 (비우면 전체). "
+                   "종류 **필수** = 실적일 + 증빙 + 검토자, "
                    "**기준·돈** = 실적일이 있어야 게이트를 통과합니다. **간격(일)**은 표준 납기·검토 기간입니다. 이미 만든 프로젝트에는 영향이 없습니다.")
         t = d.tpl.copy()
         t["순번"] = t["순번"].apply(lambda v: to_int(v, None))
@@ -1965,6 +2159,7 @@ def render_setup(io_: SheetIO, is_admin: bool, user_id: str = "") -> None:
                 "수행": st.column_config.SelectboxColumn(options=ACTORS, width="small"),
                 "관계": st.column_config.SelectboxColumn(options=RELATIONS, width="small"),
                 "간격(일)": st.column_config.NumberColumn(width="small", step=1),
+                "적용": st.column_config.TextColumn(width="medium", help="비우면 모든 사업 유형. 아니면 쉼표로: " + ", ".join(BIZ_TYPES)),
             },
         )
         b1, b2 = st.columns([1, 4])
@@ -2014,21 +2209,38 @@ def render_setup(io_: SheetIO, is_admin: bool, user_id: str = "") -> None:
             lst["마일스톤"] = lst["계약번호"].map(cnt).fillna(0).astype(int)
             lst["현재 단계"] = lst["계약번호"].astype(str).map(lambda k: gate_state(d.gates, k.strip())["current"])
             st.caption("**현재 단계**를 바꾸고 저장하면 앞 단계가 '기존 프로젝트 단계 지정'으로 승인 처리됩니다 (진행 중인 프로젝트 처음 세팅용).")
-            view = lst[["계약번호", "프로젝트명", "담당PM", "부PM", "관리상태", "현재 단계", "계약준공일", "마일스톤", "수정일", "동기화일"]]
+            lst["사업유형"] = lst["사업유형"].astype(str).str.strip()
+            view = lst[["계약번호", "프로젝트명", "담당PM", "부PM", "관리상태", "사업유형", "현재 단계", "계약준공일", "마일스톤", "수정일", "동기화일"]]
+            st.caption("**사업유형**을 바꿔 저장해도 이미 만든 체크리스트는 그대로입니다. 체크리스트를 유형에 맞추려면 03 상세관리 › 체크리스트 관리 › 다시 만들기.")
             led = st.data_editor(view, key="pmt_list_editor", hide_index=True, width="stretch",
-                                 disabled=[c for c in view.columns if c != "현재 단계"],
-                                 column_config={"현재 단계": st.column_config.SelectboxColumn(options=GATE_STAGES + [END_STAGE])})
-            changed = [(str(a["계약번호"]).strip(), b["현재 단계"]) for (_, a), (_, b) in zip(view.iterrows(), led.iterrows())
-                       if a["현재 단계"] != b["현재 단계"]]
-            if st.button(f"단계 지정 저장 ({len(changed)}건)", type="primary", disabled=not changed, key="pmt_list_stage_save"):
-                g = d.gates.copy()
-                for key, tgt in changed:
-                    rows = gate_rows_for_stage_set(g, key, tgt, who.name or who.user_id)
-                    g = g[g["계약번호"].astype(str).str.strip() != key]
-                    g = pd.concat([g, pd.DataFrame(rows, columns=GATE_COLS)], ignore_index=True)
-                io_.write_table(SHEET_GATES, g)
+                                 disabled=[c for c in view.columns if c not in ("현재 단계", "사업유형")],
+                                 column_config={"현재 단계": st.column_config.SelectboxColumn(options=GATE_STAGES + [END_STAGE]),
+                                                "사업유형": st.column_config.SelectboxColumn(options=[""] + BIZ_TYPES + sorted(
+                                                    {v for v in lst["사업유형"] if v and v not in BIZ_TYPES}))})
+            pairs = list(zip(view.iterrows(), led.iterrows()))
+            changed = [(str(a["계약번호"]).strip(), b["현재 단계"]) for (_, a), (_, b) in pairs if a["현재 단계"] != b["현재 단계"]]
+            biz_changed = {str(a["계약번호"]).strip(): cell_str(b["사업유형"]) for (_, a), (_, b) in pairs
+                           if cell_str(a["사업유형"]) != cell_str(b["사업유형"])}
+            n_all = len(changed) + len(biz_changed)
+            if st.button(f"변경 저장 (단계 {len(changed)}건 · 사업유형 {len(biz_changed)}건)", type="primary", disabled=not n_all,
+                         key="pmt_list_stage_save"):
+                if changed:
+                    g = d.gates.copy()
+                    for key, tgt in changed:
+                        rows = gate_rows_for_stage_set(g, key, tgt, who.name or who.user_id)
+                        g = g[g["계약번호"].astype(str).str.strip() != key]
+                        g = pd.concat([g, pd.DataFrame(rows, columns=GATE_COLS)], ignore_index=True)
+                    io_.write_table(SHEET_GATES, g)
+                if biz_changed:
+                    pj = d.projects.copy()
+                    stamp = now_kst_str()
+                    for key, biz in biz_changed.items():
+                        m = pj["계약번호"].astype(str).str.strip() == key
+                        pj.loc[m, "사업유형"] = biz
+                        pj.loc[m, "수정일"] = stamp
+                    io_.write_table(SHEET_PROJECTS, pj)
                 st.session_state.pop("pmt_list_editor", None)
-                st.success(f"{len(changed)}건의 현재 단계를 지정했습니다.")
+                st.success(f"저장했습니다 (단계 {len(changed)}건 · 사업유형 {len(biz_changed)}건).")
                 st.rerun()
             with st.expander("프로젝트 삭제"):
                 del_key = st.selectbox("삭제할 프로젝트", ["선택"] + lst["계약번호"].astype(str).tolist(),
