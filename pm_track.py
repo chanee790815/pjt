@@ -1934,6 +1934,9 @@ def render_report(io_: SheetIO, user_id: str = "") -> None:
     fname = f"PM팀_주간보고_{week.strftime('%Y%m%d')}.xlsx"
     st.download_button(f"엑셀 내려받기 · {fname}", data=build_xlsx(report, week), file_name=fname, type="primary",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="pmt_rep_dl")
+    st.caption("통합관리 엑셀에 반영: 엑셀에서 Alt+F8 → **PM_SiteImport** → 내려받은 파일 선택. "
+               "DB_PM주간에 이번 주 보고가 합쳐지고(같은 계약·보고일은 사이트 내용으로 덮어씀) "
+               "**PM_사이트장표** 시트에 이 화면과 같은 장표가 만들어집니다. 관리상태 '관리종료'는 엑셀에서 '준공'으로 들어갑니다.")
 
     band("① 주간보고", "DB_PM주간과 같은 칸 순서 · 미작성은 붉은 행")
     if wk.empty:
