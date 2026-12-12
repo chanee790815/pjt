@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <div class="notes" style="grid-template-columns:1fr;margin:0">
 <div><h3>다운라이트 8개 · 2구 4세트 · 박공 천장 기준 대칭</h3><p>천장은 네 벽 위 2.3 m에서 약 500 mm 세워진 단차가 있고, 그 위로 창 쪽·복도 쪽 두 면만 약 22°로 올라가는 박공(삼각형) 천장. TV벽·소파벽 위는 단차 위에 선 삼각형 벽. 가운데 용마루(창 벽에서 약 1,770 mm, 높이 약 3.5 m)를 기준으로 앞뒤 같은 거리(약 1,170 mm)씩, 좌우도 거실 가운데 기준 대칭. 4세트 모두 창·복도 쪽 경사면 위, 단차 모서리에서 60 cm · 삼각형 벽에서 약 86 cm. <b style="color:#c0392b">① 창 쪽 경사 2구 ×2</b>: 창 벽에서 600 mm. <b style="color:#2a9d5c">② 복도 쪽 경사 2구 ×2</b>: 창 벽에서 2,935 mm. 둘 다 천장 높이 약 3.0 m라 우마(작업 발판)로 시공. 좌우는 TV벽에서 860 / 4,035 mm(2구 중심, 가운데에서 ±1,590 mm — 간격을 넓혀 거실 전체에 고르게). 기존 MR16 구멍이 ① 자리 근처면 2구의 한쪽으로 재사용. 경사면(약 22°)이라 둘 다 각도 조절형: 제품은 더쎈 75 mm(3") 24V 12W 디밍·색변환(타공 약 75 mm), 등 머리를 22° 정도 돌려 바닥을 곧게 비춤.</p></div>
 <div><h3>복도 쪽 · ③ 커튼박스 간접</h3><p>복도 쪽 평천장(다락 밑)은 기존 구멍 2곳을 새 다운라이트로 교체(벽 스위치 별도 회로). 드라이버 3개 = ① 창 쪽 4 · ② 복도 쪽 4 · ③ 간접. 바닥 평균 추정(거실 경사천장 구간 약 17㎡): 다운라이트만 약 220 lx, 간접 포함 약 290 lx로 충분해서 평소 60~70% 디밍. 간접은 비용이 부담되면 전원선과 몰딩만 먼저.</p></div>
-<div><h3>실링팬 132 cm</h3><p>용마루 한가운데(창 벽에서 1,770 mm, 폭 가운데). 용마루 약 3.5 m라 연장봉 약 60~70 cm로 날개 높이 약 2.7 m. 다운라이트 2구 중심과 팬 중심 거리 약 2.0 m라 날개 그림자 깜빡임 없음. 용마루 아래 보강 후 슬래브 앵커 고정.</p></div>
+<div><h3>실링팬 132 cm</h3><p>용마루 한가운데(창 벽에서 1,770 mm, 폭 가운데). 제품: 에어센 레아 132 cm(3날개, 우드 날개). 기본 제공 25 cm 봉으로 달면 총 높이 44 cm, 날개면 약 3.08 m. 날개 끝(중심에서 0.66 m)에서 경사천장까지 약 16 cm(권장 20 cm 이상이라 빠듯함). 기본 10 cm 봉은 날개 끝이 경사천장에 닿으므로 쓰지 않음. 용마루가 ∧ 모양이라 목공 때 평평한 받침 블록을 만들고 그 위에 캐노피 고정. 다운라이트 2구 중심과 팬 중심 거리 약 2.0 m라 날개 그림자 깜빡임 없음. 용마루 아래 보강 후 슬래브 앵커 고정.</p></div>
 <div><h3>시공 메모</h3><p>2구는 3" 원형 2개를 200 mm 간격으로. SMPS(150W 1개, 간접까지 물리면 200W)와 드라이버 3개는 복도 쪽 평천장 안에 모으고 점검구 1개. 치수는 도면 안목 기준이라 현장에서 용마루 위치를 먼저 확인하고 먹줄로 대칭 확인.</p></div>
 </div></div>
 <h2>지금까지 정한 것</h2>
@@ -402,8 +402,9 @@ B(ROOF,10.955,12.57,5.535,5.65,2.6,2.95,pM);rl(11.0,5.59,12.6,5.59);}
 
 // ---------- 계획안: 장판 2.7T · 실크 도배 · 거실 실링팬 + 다운라이트 ----------
 const LIT=new THREE.Group();LOW.add(LIT);LIT.visible=false;
-const HS=2.8,HR=3.5;const GH=(x,y)=>{if(y>5.535||y<2.0||x<3.49||x>8.385)return 2.3;return HS+(HR-HS)*Math.min(y-2.0,5.535-y)/1.7675};const fc={x:5.94,y:3.77};Cy(LIT,fc.x,fc.y,.02,2.8,3.48,C.bk,6);Cy(LIT,fc.x,fc.y,.14,2.62,2.8,M(0x2b2b2d));
-for(let i=0;i<5;i++){const a=i*Math.PI*2/5,e=new THREE.Mesh(new THREE.BoxGeometry(.56,.012,.13),M(0x6b4a30));e.position.set(fc.x+.42*Math.cos(a),2.72,-(fc.y+.42*Math.sin(a)));e.rotation.y=a;e.castShadow=true;LIT.add(e)}
+const HS=2.8,HR=3.5;const GH=(x,y)=>{if(y>5.535||y<2.0||x<3.49||x>8.385)return 2.3;return HS+(HR-HS)*Math.min(y-2.0,5.535-y)/1.7675};const fc={x:5.94,y:3.77};// 에어센 레아 132 cm(3날개) · 기본 제공 25 cm 봉, 총 높이 44 cm → 날개면 약 3.08 m, 경사천장까지 약 16 cm
+{const st=M(0xc9ccd0,{metalness:.7,roughness:.3}),bl=M(0x5a3420,{roughness:.6});Cy(LIT,fc.x,fc.y,.08,3.42,3.5,st,24);Cy(LIT,fc.x,fc.y,.012,3.17,3.42,st,8);Cy(LIT,fc.x,fc.y,.06,3.15,3.19,st,16);Cy(LIT,fc.x,fc.y,.09,3.09,3.15,st,24);Cy(LIT,fc.x,fc.y,.1,3.06,3.09,M(0x1e1e1e),24);Cy(LIT,fc.x,fc.y,.085,3.055,3.06,st,24);
+for(let i=0;i<3;i++){const a=Math.PI/2+i*Math.PI*2/3,sh=new THREE.Shape();sh.moveTo(.09,-.035);sh.lineTo(.62,-.07);sh.quadraticCurveTo(.66,0,.62,.06);sh.lineTo(.09,.035);sh.lineTo(.09,-.035);const e=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false}),bl);e.rotation.x=-Math.PI/2;const g=new THREE.Group();g.add(e);g.position.set(fc.x,3.075,-fc.y);g.rotation.y=a;e.castShadow=true;LIT.add(g)}}
 const glowM=M(0xfff1cf,{emissive:0xffd890,emissiveIntensity:1});
 const spot=(x,y,r,c)=>{const h=GH(x,y);Cy(LIT,x,y,r*1.1,h-.04,h-.005,glowM,20);const d=new THREE.Mesh(new THREE.CircleGeometry(r*9,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(x,.012,-y);LIT.add(d)};
 const DL1=[[4.25,2.6],[4.45,2.6],[7.425,2.6],[7.625,2.6]],DL3=[[4.25,4.935],[4.45,4.935],[7.425,4.935],[7.625,4.935]],DLX=[[4.75,6.2],[7.13,6.2]];[...DL1,...DL3].forEach(([x,y])=>spot(x,y,.05,0xfff0d0));// 복도·계단홀·주방 다운라이트(식탁 펜던트는 유지)
@@ -502,7 +503,7 @@ document.getElementById('plan').addEventListener('click',e=>{const b=e.target.cl
 const simEl=document.getElementById('sim'),q=id=>document.getElementById(id);
 const ceil=GH;
 const mk=(x,y,h,kind)=>{let L;if(kind==='spot'){L=new THREE.SpotLight(0xffffff,0,9,Math.PI/3.2,.7,1.6);L.target.position.set(x,0,-y);LIT.add(L.target)}else L=new THREE.PointLight(0xffffff,0,kind==='strip'?4.5:8,1.6);L.position.set(x,h,-y);LIT.add(L);return L};
-const sp=a=>a.map(([x,y])=>mk(x,y,ceil(x,y)-.08,'spot')),g1=sp(DL1),g3=sp(DL3),fanL=mk(fc.x,fc.y,2.55,'pt'),g4=[new THREE.AmbientLight(0xffffff,0)];LIT.add(g4[0]);
+const sp=a=>a.map(([x,y])=>mk(x,y,ceil(x,y)-.08,'spot')),g1=sp(DL1),g3=sp(DL3),fanL=mk(fc.x,fc.y,2.98,'pt'),g4=[new THREE.AmbientLight(0xffffff,0)];LIT.add(g4[0]);
 const gH=sp(DLH),gK=sp(DLK),gP=[[5.2,7.43],[5.8,7.43]].map(([x,y])=>{const L=new THREE.PointLight(0xffd8a0,0,3.5,1.6);L.position.set(x,1.45,-y);LIT.add(L);return L}),gR=RLAMP.map(([x,y])=>{const L=new THREE.PointLight(0xffffff,0,7,1.5);L.position.set(x,2.1,-y);LIT.add(L);return L});
 // 방별 시점·조명 정보 (평면 좌표 x,y · 시선 방향)
 const SP={lr:{n:'거실',e:[4.45,4.4],l:[8.3,3.77],A:16.5,rg:[150,300],w:'거실'},kit:{n:'주방',e:[5.95,7.1],l:[6.3,10.2],A:10,rg:[200,300],w:'주방'},hall:{n:'복도',e:[9.2,6.3],l:[4.0,6.3],A:9.2,rg:[75,150],w:'복도'},b1:{n:'안방',e:[11.9,5.0],l:[9.0,2.6],A:13.56,rg:[100,200],w:'침실',lamp:0},b2:{n:'침실-2',e:[2.9,5.0],l:[0.6,2.6],A:11.34,rg:[100,200],w:'침실',lamp:1},b3:{n:'침실-3',e:[9.65,7.45],l:[8.6,9.5],A:8.0,rg:[100,200],w:'침실',lamp:2}};
