@@ -1989,7 +1989,7 @@ def parse_integrated_workbook(file) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 # 엑셀 → 사이트로 받는 칸 (경영정보는 받지 않는다)
-SYNC_ALLOWED_COLS = ["계약번호", "계약명", "구분", "담당 PM", "관리상태", "준공예정일", "인수인계 확인"]
+SYNC_ALLOWED_COLS = ["계약번호", "계약명", "구분", "담당 PM", "관리상태", "준공예정일", "인수인계 확인", "계약일"]
 SENSITIVE_WORDS = ("금액", "원가", "매출", "청구", "수금", "수주", "실행예산", "손익", "미청구")
 
 
@@ -2033,7 +2033,7 @@ def split_pm(text: str) -> tuple[str, str]:
 def plan_sync(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str]) -> tuple[list[dict], dict, list[dict]]:
     """통합관리 엑셀 → 사이트 동기화 계획.
 
-    - 계약명은 엑셀 값으로 갱신 (계약금액 등 경영정보는 받지 않음)
+    - 계약명·계약일은 엑셀 값으로 갱신 (계약금액 등 경영정보는 받지 않음)
     - 담당PM·부PM·관리상태는 둘 다 수정 가능, 다르면 **사이트 우선**:
         사이트 값이 비었거나, 지난 동기화 뒤 사이트에서 고치지 않았으면 → 엑셀 값 반영
         지난 동기화 뒤 사이트에서 고쳤으면 → 사이트 유지 (엑셀은 내려받은 파일로 되돌려 씀)
@@ -2075,6 +2075,9 @@ def plan_sync(db: pd.DataFrame, existing: pd.DataFrame, include_states: list[str
                     changes.append({"계약번호": key, "칸": col, "엑셀 값": xv, "사이트 값": f"{sv} ({row.get('수정일', '')} 수정)",
                                     "처리": "사이트 유지 · 엑셀은 내려받은 파일로 되돌려 씀"})
         row["프로젝트명"] = str(r.get("계약명", "") or row.get("프로젝트명", "")).strip()
+        signed = to_date(r.get("계약일"))
+        if signed:
+            row["계약일"] = signed.isoformat()  # SAP 수주잔고 최초계약일 기준
         if finish and not str(row.get("계약준공일", "")).strip():
             row["계약준공일"] = finish.isoformat()
         row["수정일"] = stamp

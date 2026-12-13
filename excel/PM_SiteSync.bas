@@ -235,10 +235,41 @@ Public Sub PM_SiteImport()
     PM_SiteImportFrom CStr(f), True
 End Sub
 
+' first contract date per contract no. from DB_OrderBacklog (SAP order backlog)
+Private Function ContractDates() As Collection
+    Dim c As New Collection, a As Variant, i As Long, kc As Long, dc As Long, k As String, d As Double, old As Double
+    Set ContractDates = c
+    If Not HasSheet(ThisWorkbook, "DB_OrderBacklog") Then Exit Function
+    a = TableValues(ThisWorkbook.Worksheets("DB_OrderBacklog"))
+    If Not IsArray(a) Then Exit Function
+    kc = FindCol(a, uK("~ACC4~~C57D~~BC88~~D638~")): dc = FindCol(a, uK("~CD5C~~CD08~~ACC4~~C57D~~C77C~"))
+    If kc = 0 Or dc = 0 Then Exit Function
+    For i = 2 To UBound(a, 1)
+        If HasV(a(i, kc)) And Not IsError(a(i, dc)) Then
+            If IsNumeric(a(i, dc)) Then
+                d = CDbl(a(i, dc))
+            ElseIf IsDate(a(i, dc)) Then
+                d = CDbl(CDate(a(i, dc)))
+            Else
+                d = 0
+            End If
+            If d > 0 Then
+                k = Trim$(CStr(a(i, kc)))
+                old = IdxGet(c, k)
+                If old = 0 Or d < old Then
+                    If old <> 0 Then c.Remove "k" & k
+                    IdxPut c, k, d
+                End If
+            End If
+        End If
+    Next i
+End Function
+
 Public Sub PM_SiteCopy()
     Dim src As Variant, cols As Variant, idx() As Long, out() As Variant
-    Dim w As Worksheet, i As Long, j As Long, n As Long, nr As Long, kind As Long
+    Dim w As Worksheet, i As Long, j As Long, n As Long, nr As Long, kind As Long, cd As Collection, nc As Long, dv As Double
     On Error GoTo Fail
+    Set cd = ContractDates()
     If Not HasSheet(ThisWorkbook, uK("DB_~D1B5~~D569~")) Then Err.Raise 5, , uK("DB_~D1B5~~D569~ ~C2DC~~D2B8~~AC00~ ~C5C6~~C2B5~~B2C8~~B2E4~.")
     src = TableValues(ThisWorkbook.Worksheets(uK("DB_~D1B5~~D569~")))
     If Not IsArray(src) Then Err.Raise 5, , uK("DB_~D1B5~~D569~~C774~ ~BE44~~C5B4~ ~C788~~C2B5~~B2C8~~B2E4~.")
@@ -252,8 +283,10 @@ Public Sub PM_SiteCopy()
     For i = 2 To UBound(src, 1)
         If HasV(src(i, idx(0))) And Trim$(CStr(src(i, kind))) = uK("~C9C4~~D589~~B9E4~~CD9C~") Then nr = nr + 1
     Next i
-    ReDim out(1 To nr + 1, 1 To UBound(cols) + 1)
+    nc = UBound(cols) + 2
+    ReDim out(1 To nr + 1, 1 To nc)
     For j = 0 To UBound(cols): out(1, j + 1) = cols(j): Next j
+    out(1, nc) = uK("~ACC4~~C57D~~C77C~")
     n = 1
     For i = 2 To UBound(src, 1)
         If HasV(src(i, idx(0))) And Trim$(CStr(src(i, kind))) = uK("~C9C4~~D589~~B9E4~~CD9C~") Then
@@ -264,6 +297,8 @@ Public Sub PM_SiteCopy()
             Next j
             If VarType(out(n, 6)) = vbDouble Then out(n, 6) = Format$(CDate(out(n, 6)), "yyyy-mm-dd")
             If VarType(out(n, 6)) = vbDate Then out(n, 6) = Format$(out(n, 6), "yyyy-mm-dd")
+            dv = IdxGet(cd, Trim$(CStr(src(i, idx(0)))))
+            If dv > 0 Then out(n, nc) = Format$(CDate(dv), "yyyy-mm-dd") Else out(n, nc) = ""
         End If
     Next i
     Set w = SheetOrNew(NmSend(), False)
@@ -272,16 +307,16 @@ Public Sub PM_SiteCopy()
     w.Cells(1, 1).Font.Bold = True
     w.Cells(2, 1).Value2 = uK("'~BCF5~~C0AC~~B418~~C5B4~ ~C788~~C2B5~~B2C8~~B2E4~ ~2192~ ~C0AC~~C774~~D2B8~ 04 DB ~AD00~~B9AC~ ~2192~ ~C5D1~~C140~ ~B3D9~~AE30~~D654~ ~2192~ ~BD99~~C5EC~~B123~~AE30~ ~CE78~~C5D0~ Ctrl+V")
     w.Cells(2, 1).Font.Color = RGB(23, 111, 124)
-    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).NumberFormat = "@"
-    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).Value2 = out
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, nc)).NumberFormat = "@"
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, nc)).Value2 = out
     w.Rows(4).Font.Bold = True
-    w.Columns("A:G").ColumnWidth = 14
+    w.Columns("A:H").ColumnWidth = 14
     w.Columns("B").ColumnWidth = 40
     w.Activate
-    w.Range(w.Cells(4, 1), w.Cells(4 + nr, UBound(cols) + 1)).Copy
+    w.Range(w.Cells(4, 1), w.Cells(4 + nr, nc)).Copy
     MsgBox uK("~ACC4~~C57D~ ") & nr & uK("~AC74~~C744~ ~BCF5~~C0AC~~D588~~C2B5~~B2C8~~B2E4~.") & vbLf & vbLf & _
            uK("~C0AC~~C774~~D2B8~ 04 DB ~AD00~~B9AC~ ~2192~ ~C5D1~~C140~ ~B3D9~~AE30~~D654~ ~2192~ ~BD99~~C5EC~~B123~~AE30~ ~CE78~~C5D0~ Ctrl+V ~D558~~C138~~C694~.") & vbLf & _
-           uK("~BCF4~~B0B4~~B294~ ~CE78~: ~ACC4~~C57D~~BC88~~D638~ ~00B7~ ~ACC4~~C57D~~BA85~ ~00B7~ ~AD6C~~BD84~ ~00B7~ ~B2F4~~B2F9~ PM ~00B7~ ~AD00~~B9AC~~C0C1~~D0DC~ ~00B7~ ~C900~~ACF5~~C608~~C815~~C77C~ ~00B7~ ~C778~~C218~~C778~~ACC4~ ~D655~~C778~"), vbInformation, uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~")
+           uK("~BCF4~~B0B4~~B294~ ~CE78~: ~ACC4~~C57D~~BC88~~D638~ ~00B7~ ~ACC4~~C57D~~BA85~ ~00B7~ ~AD6C~~BD84~ ~00B7~ ~B2F4~~B2F9~ PM ~00B7~ ~AD00~~B9AC~~C0C1~~D0DC~ ~00B7~ ~C900~~ACF5~~C608~~C815~~C77C~ ~00B7~ ~C778~~C218~~C778~~ACC4~ ~D655~~C778~ ~00B7~ ~ACC4~~C57D~~C77C~"), vbInformation, uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~")
     Exit Sub
 Fail:
     MsgBox uK("~C0AC~~C774~~D2B8~~B85C~ ~BCF4~~B0B4~~AE30~ ~C2E4~~D328~: ") & Err.Description, vbExclamation
