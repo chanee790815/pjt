@@ -673,31 +673,37 @@ function apt(n,cx,cz,len,dep,fl,rot,o){o=o||{};const G=new THREE.Group();G.posit
  APTS.push({n,cx,cz,h:fl*2.8});return G}
 const cb=(n,x0,x1,z0,z1,fl)=>{if(fl>=10&&/동/.test(n))return apt(n,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl,0,{tall:true});const b=blk((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl);b.userData.n=n;CB.push(b);return b};
 blk(0,0,13.2,12.4,13);CITY.children[0].scale.y=(-FLOOR_Z-.4)/(-FLOOR_Z);CITY.children[0].position.y=FLOOR_Z+(-FLOOR_Z-.4)/2;CB.push(CITY.children[0]);CITY.children[0].userData.n='우리 동';
-cb('우리 동',6.6,46,-7,6,15);
-[['104동',-66,13,108,30,15],['103동',-1,71,40,36,15],['102동',-51,83,70,28,15],['101동',-122,75,50,45,15],['우리 동',63,14,36,30,15],
- ['이마트',-60,144,57,39,4],['상가',-119,143,36,33,4],['학원 건물',-15,-51,48,45,3],['상가',40,-72,39,30,3],['상가',81,-68,33,27,3]]
- .forEach(([n,x,z,w,d,f])=>cb(n,x-w/2,x+w/2,z-d/2,z+d/2,f));
-setTimeout(()=>{const seen={};APTS.forEach(a=>{if(a.n==='우리 동'||seen[a.n])return;seen[a.n]=1;lab(CITY,a.n,'15층',a.cx,-a.cz,FLOOR_Z+a.h+4,'dir')});CB.forEach(b=>{const n=b.userData.n;if(b.userData.g||seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
+// 단지 배치: 카카오맵 스카이뷰(정북 위)를 모형 축으로 돌려 미터 격자에서 잰 값(±3 m). 지붕 기울어 보임은 빼고 바닥 기준
+apt('우리 동',32.3,-.5,51.4,13,15,0);apt('우리 동',64,14,30,18,15,.52);           // 우리 동: 판상 + 남동쪽 끝 꺾인 동
+apt('104동',-74.5,-1,104.5,13,15,0);                                            // 뒤줄 북서쪽 긴 판상동
+apt('102동',-65.5,71,71,14,15,0);                                               // 앞줄 서쪽 긴 판상동
+apt('103동',-15,49,18,18,15,0);apt('103동',-4.75,75,30,22,15,.26);              // 앞줄 가운데 탑상형(ㄱ자)
+apt('101동',-138,37,34,16,15,Math.PI/2);apt('101동',-127,64,30,18,15,-.65);     // 서쪽 끝 꺾인 동
+// 낮은 건물(상가·학원·편의점·커뮤니티) — 지붕 색은 카카오맵 3D
+[['편의점 상가',-143.5,-16.75,35,28,3,0x2f4a3a],['카페 상가',-144.5,-57,35,14,4,0xb9b2a4],['안경점 상가',-139,-93.5,24,13,3,0x3f6a4a],['치킨집',-82,-48,27,6,2,0x5a2a2a],
+ ['학원·독서실',-43,-66,24,37,3,0x3f8f5a],['상가',-15.5,-66,31,37,3,0x4f9a62],['상가',14.5,-66,29,37,4,0x2b2d30],['편의점 상가',44,-65,30,30,2,0x2f6fb0],['상가',75,-65,30,30,3,0x2b2d30],['커뮤니티센터',14.5,39,29,17,1,0x3d4640]]
+ .forEach(([n,x,z,w,d,f,c])=>{const b=blk(x,z,w,d,f);b.userData.n=n;b.userData.rc=1;b.material[2]=M(c,{roughness:.8});CB.push(b)});
+setTimeout(()=>{const seen={};APTS.forEach(a=>{if(a.n==='우리 동'||seen[a.n])return;seen[a.n]=1;lab(CITY,a.n,'15층',a.cx,-a.cz,FLOOR_Z+a.h+4,'dir')});CB.forEach(b=>{const n=b.userData.n;if(b.userData.g||b.userData.rc||seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
 // ---------- 주변 모습(카카오맵 3D 참고): 도로·학교·상가 초록 지붕·길 건너 단지·나무 ----------
 // 지도 좌표(동 E, 북 N, m; 원점 = 우리 집) → 모형 좌표(sunPos와 같은 축, +z = 남서 231°)
 const toM=(E,N)=>[.629*E-.777*N,-.777*E-.629*N],brgRot=b=>{const d=toM(Math.sin(b*Math.PI/180),Math.cos(b*Math.PI/180));return Math.atan2(-d[1],d[0])};
 const flat=(x0,x1,z0,z1,c,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(c,{roughness:1}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,FLOOR_Z+(y||.03),(z0+z1)/2);m.receiveShadow=true;CITY.add(m);return m};
 const ROADS=[];const road=(x0,x1,z0,z1)=>{ROADS.push([x0,x1,z0,z1]);flat(x0,x1,z0,z1,0x55585c,.05)};
-flat(-300,-170,-300,-118,0x55704a,.02);flat(-160,95,-12,108,0x6d7563,.02);flat(-160,140,-84,-30,0x7d7f7a,.02);
-road(-300,300,-112,-88);road(-160,140,-26,-16);road(-168,-150,-300,130);
-for(let x=-290;x<290;x+=12)flat(x,x+6,-100.4,-99.6,0xf2f2f2,.07);flat(-300,300,-112,-111.6,0xe8d24a,.07);
-{const[x,z]=toM(0,-96),m=new THREE.Mesh(new THREE.PlaneGeometry(480,14),M(0x55585c,{roughness:1}));m.rotation.set(-Math.PI/2,0,brgRot(90));m.position.set(x,FLOOR_Z+.05,z);m.receiveShadow=true;CITY.add(m)}
+flat(-300,-180,-300,-128,0x55704a,.02);flat(-160,95,-12,108,0x6d7563,.02);flat(-175,140,-100,-46,0x7d7f7a,.02);flat(-160,95,-33,-12,0x8a8c88,.03);
+road(-300,300,-125,-101);road(-176,140,-45,-34);road(-176,-162,-300,130);
+for(let x=-290;x<290;x+=12)flat(x,x+6,-113.4,-112.6,0xf2f2f2,.07);flat(-300,300,-125,-124.6,0xe8d24a,.07);
+{const[x,z]=toM(0,-78),m=new THREE.Mesh(new THREE.PlaneGeometry(480,16),M(0x55585c,{roughness:1}));m.rotation.set(-Math.PI/2,0,brgRot(90));m.position.set(x,FLOOR_Z+.05,z);m.receiveShadow=true;CITY.add(m)}
 // 학교(큰길 건너): 본관 · 체육관 · 운동장
-flat(20,140,-215,-128,0xcbb89a,.04);
+flat(20,140,-215,-132,0xcbb89a,.04);
 {const sb=blk(-25,-152,70,18,4);sb.userData.n='학교';CB.push(sb);sb.material[2]=M(0x4f8f5a,{roughness:.8});const gy=blk(-95,-150,46,38,4);gy.userData.n='학교 체육관';CB.push(gy);gy.material[2]=M(0xdfe3e6,{roughness:.6})}
-{const rc=[0x3f8f5a,0x2f6fb0,0x2b2d30,0x4f9a62,0x3a7fbf];let k=0;CB.forEach(b=>{if(b.userData.g||b===CITY.children[0]||/학교/.test(b.userData.n))return;b.material[2]=M(rc[k++%rc.length],{roughness:.8})})}
+
 // 길 건너 남쪽 단지(15층, 동서로 긴 동, 갈색 옥탑)
-[['301동(길 건너)',6,-124,62],['302동(길 건너)',-80,-128,58],['303동(길 건너)',85,-128,44],['304동(길 건너)',-155,-126,46],['305동(길 건너)',-60,-185,60],['306동(길 건너)',30,-185,56],['307동(길 건너)',110,-182,44]]
+[['301동(길 건너)',6,-114,62],['302동(길 건너)',-70,-114,40],['303동(길 건너)',85,-116,44],['304동(길 건너)',-140,-116,46],['305동(길 건너)',-60,-185,60],['306동(길 건너)',30,-185,56],['307동(길 건너)',110,-182,44]]
  .forEach(([n,E,N,w])=>{const[x,z]=toM(E,N);apt(n,x,z,w,16,15,brgRot(90),{brown:true})});
 // 나무(가로수 + 단지 조경) — 건물·도로 위는 피함
 {CITY.updateMatrixWorld(true);const bx=CB.map(b=>new THREE.Box3().setFromObject(b).expandByScalar(2.5));
- const onRoad=(x,z)=>{const N=-.777*x-.629*z;if(Math.abs(N+96)<9)return true;return ROADS.some(R=>x>R[0]-1&&x<R[1]+1&&z>R[2]-1&&z<R[3]+1)};
- const pts=[];for(let x=-290;x<290;x+=9){pts.push([x,-84.5],[x,-115.5])}for(let x=-150;x<135;x+=8){pts.push([x,-12.5],[x,-29.5])}
+ const onRoad=(x,z)=>{const N=-.777*x-.629*z;if(Math.abs(N+78)<10)return true;return ROADS.some(R=>x>R[0]-1&&x<R[1]+1&&z>R[2]-1&&z<R[3]+1)};
+ const pts=[];for(let x=-290;x<290;x+=9){pts.push([x,-98.5],[x,-127.5])}for(let x=-170;x<135;x+=8){pts.push([x,-31.5],[x,-47.5])}
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++)pts.push([-290+580*rnd(),-290+560*rnd()]);
  const ok=pts.filter(([x,z])=>{const v=new THREE.Vector3(x,FLOOR_Z+2,z);return !bx.some(B=>B.containsPoint(v))&&!onRoad(x,z)&&!(x>15&&x<145&&z>-220&&z<-123)&&Math.hypot(x,z)>14});
  const fol=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),M(0x4c7040,{roughness:1}),ok.length),tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1,5),M(0x5d4a37),ok.length),o=new THREE.Object3D();
