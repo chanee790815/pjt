@@ -68,6 +68,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .notes h3{margin:0 0 4px;font-size:16px}.notes p{margin:0;font-size:15px;color:var(--mute)}
 .sub{font-size:13px;color:var(--mute);margin:10px 0 0}
 @media(max-width:700px){.lightplan{grid-template-columns:1fr!important}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig1:nth-child(2){border-right:0}.fig1:nth-child(-n+2){border-bottom:1px solid var(--line)}.notes{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:380px}.hint{display:none}}
+#seasonTbl{font-size:12px;margin-top:6px}#seasonTbl table{border-collapse:collapse;width:100%}#seasonTbl th,#seasonTbl td{border-bottom:1px solid #e4ddd2;padding:3px 4px;text-align:left;vertical-align:top}#seasonTbl th{background:#f4efe7;font-weight:600}#seasonTbl small{display:block;color:#7a7268;margin-top:3px}
 </style></head><body>
 <header class="band"><div class="wrap">
 <h1>우리집 복층 34평, 지금 모습</h1>
@@ -92,7 +93,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <div class="stagewrap"><div id="planNote" hidden class="pn"><button type="button" id="pnB" class="pnB" aria-expanded="true">숨기기</button><span id="pnT">계획안 · 1층 장판 2.7T(라이트 웜그레이 스톤 타일무늬, 거실 발코니까지) · 실크 도배(LX 베스띠 82555-01) · 방문 내추럴 오크(참고 사진, 패널에서 색 비교) · 거실 실링팬 152 cm 우드(연장봉 60 cm) + 다운라이트 8(2구 ×4, 대칭) + 커튼박스 간접조명 · 복도·주방 다운라이트(식탁등 유지) · 침실 방등 오스람 스마트 원형 60W ×3 · 벽걸이 TV · 소파 · 주방: 식탁 1안 = 싱크 아일랜드(1.2 m, 스툴 2) / 2안 = 아일랜드 없이 벽쪽 일자 싱크 + 거실 발코니 창 앞 6인 식탁(1.8 × 0.9 m) / 3안 = 6인 식탁을 창가 왼쪽(소파벽 쪽)으로, 소파는 TV 쪽으로(앉은 눈~TV 약 2.4 m) / 4안 = 2안(거실 창가 6인 식탁, 소파 제자리) + 벽쪽 싱크대와 아일랜드를 합친 ㄱ자(대면형 싱크, 스툴 2) · 벽 붙박이장 2.6 m(워시콤보 / 1도어 키친핏 냉장고 3대 · 냉장고장 1,830 × 1,900 mm) · 벽쪽 쿡탑 + 로봇청소기 스테이션 매립 · 다락 도배 (가구·빔 없음, 기존 70″ TV 이동 예정) · 침실 3곳 슈퍼싱글 침대(1.1 × 2.0 m, 끌어서 이동) · 안방 바깥벽 붙박이장 2.7 m · 침실-2 붙박이장 안쪽 벽으로 이동 · 침실-3 수초어항장(3자) · 현관 신발장 철거, 기존 문 자리에 중문 3연동 미닫이(현관 폭 전체), 현관 안쪽 전부 장판 · 현관 앞 복도 신발장 2.6 m · 커튼(거실·침실-1·침실-2): 펼침/걷음, 색 선택(오트밀 린넨 추천)</span></div><div class="stage" id="stage"><div id="msg">3D 모형 불러오는 중…</div><div id="labels"></div><div class="zoom"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRst" class="s" aria-label="확대 원래대로">1:1</button><button id="zFs" class="s" aria-label="전체화면">전체</button></div><div class="hint">드래그 회전 · 휠/핀치 확대 · 오른쪽 드래그 이동</div></div>
 <div class="sim" id="sim" hidden data-night="false"><h4>조명 시뮬레이션 · 확정안 <button type="button" id="simFold" class="fold" aria-expanded="true">접기</button></h4><div id="simBody">
 <div class="fin"><b>마감재 고르기</b><label>바닥 <select id="fFloor"><option value="stone">라이트 웜그레이 스톤</option><option value="greige">그레이지 스톤</option><option value="gray">쿨그레이 스톤</option><option value="oak">내추럴 오크 우드</option><option value="whiteoak">화이트 오크 우드</option><option value="walnut">월넛 우드</option></select></label><label>벽지 <select id="fWall"><option value="15854819">웜화이트 (LX 82555-01 근사)</option><option value="16250869">퓨어화이트</option><option value="15788248">아이보리</option><option value="15000543">라이트그레이</option><option value="14538443">그레이지</option></select></label><label>방문 <select id="fDoor"><option value="oak">내추럴 오크 (참고 사진)</option><option value="cash">캐시미어 + 웜화이트 문틀</option><option value="greige">라이트 그레이지 (무몰딩·히든 문틀)</option><option value="white">화이트</option><option value="walnut">월넛</option></select></label><label>가벽 <select id="fPart" title="주방과 신발장 사이 가벽(기존 원목 패널)"><option value="wall">도배 · 벽지와 같게</option><option value="door">필름 · 방문 색과 같게</option><option value="12884588">필름 · 오크 (주방 하부장과 같게)</option><option value="14077891">필름 · 그레이지</option><option value="15921645">필름 · 화이트</option><option value="12094558">기존 원목 그대로</option></select></label><div class="row doors" role="group" aria-label="방문"><button id="dOpen" aria-pressed="true">방문 열기</button><button id="dShut" aria-pressed="false">방문 닫기</button></div></div>
-<button id="nightB" type="button">밤 · 집 안 걸어보기</button><button id="dayB" type="button" style="margin-top:6px">낮 · 집 안 걸어보기 (햇빛만)</button><button id="cityB" type="button" style="margin-top:6px">주변 단지 · 햇빛과 그림자</button><div id="sunBox" hidden><label>계절 <select id="season"><option value="23.44">여름(하지)</option><option value="0" selected>봄·가을</option><option value="-23.44">겨울(동지)</option></select></label><label>시간 <input type="range" id="hour" min="7" max="19" step="0.5" value="15" style="flex:1"> <b id="hourV">15:00</b></label><small id="sunT"></small><small id="cityT" hidden></small></div><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
+<button id="nightB" type="button">밤 · 집 안 걸어보기</button><button id="dayB" type="button" style="margin-top:6px">낮 · 집 안 걸어보기 (햇빛만)</button><button id="cityB" type="button" style="margin-top:6px">주변 단지 · 햇빛과 그림자</button><div id="sunBox" hidden><label>계절 <select id="season"><option value="23.44">여름(하지)</option><option value="0" selected>봄·가을</option><option value="-23.44">겨울(동지)</option></select></label><label>시간 <input type="range" id="hour" min="5" max="20" step="0.25" value="15" style="flex:1"> <b id="hourV">15:00</b></label><button type="button" id="sunPlay" style="margin:4px 0">▶ 하루 재생 (해 뜰 때 → 질 때)</button><small id="sunT"></small><small id="cityT" hidden></small><div id="seasonTbl" hidden></div></div><div class="row looks" id="rooms" hidden><button type="button" data-r="lr">거실</button><button type="button" data-r="kit">주방</button><button type="button" data-r="hall">복도</button><button type="button" data-r="b1">안방</button><button type="button" data-r="b2">침실-2</button><button type="button" data-r="b3">침실-3</button></div><div id="where" class="where" hidden></div>
 <div class="row looks" id="looks" hidden><button type="button" data-v="ceil">천장</button><button type="button" data-v="tv">TV</button><button type="button" data-v="win">창</button><button type="button" data-v="hall">복도</button></div><small id="lookHint" class="lh">드래그 = 고개 돌리기 · 바닥을 클릭(탭)하면 그 자리로 걸어가요</small>
 <div class="row ctx" data-ctx="kit" hidden><label><input type="checkbox" id="k1" checked>다운라이트 4</label><label><input type="checkbox" id="k2" checked>아일랜드 펜던트 2</label></div><div class="row ctx" data-ctx="hall" hidden><label><input type="checkbox" id="h1" checked>복도·계단홀 다운라이트 3</label></div><div class="row ctx" data-ctx="bed" hidden><label><input type="checkbox" id="r1" checked>방등 (오스람 스마트 원형 60W)</label></div><div class="row ctx" data-ctx="other" hidden><small>이 공간은 조명 계획 없음(기존 유지)</small></div><div class="row ctx" data-ctx="lr" style="margin-top:6px"><label><input type="checkbox" id="c1" checked>① 창 쪽 경사 2구×2</label><label><input type="checkbox" id="c3" checked>② 복도 쪽 경사 2구×2</label><label><input type="checkbox" id="c4" checked>③ 커튼박스 간접</label><label><input type="checkbox" id="c5">팬 조명</label></div>
 <label>밝기 <input type="range" id="dim" min="10" max="100" step="5" value="100" style="flex:1"> <b id="dimV">100%</b></label>
@@ -192,7 +193,7 @@ const camera=new THREE.PerspectiveCamera(38,1,.1,200);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.495;controls.minDistance=3;controls.maxDistance=60;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0xb5afa5,.72));
+const HEMI=new THREE.HemisphereLight(0xffffff,0xb5afa5,.72);scene.add(HEMI);
 const sun=new THREE.DirectionalLight(0xfff4e6,.78);
 sun.position.set(-7,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.bias=-.0006;
@@ -577,8 +578,8 @@ function simCalc(){const LM=950,d=+q('dim').value/100,ct=+q('ct').value,col=ctCo
  g4.forEach(L=>{L.color.copy(col);L.intensity=on[3]?k*.22*d:0});fanL.color.set(0xffe6c4);fanL.intensity=on[4]?k*.9:0;
  gK.forEach(L=>{L.color.copy(col);L.intensity=ck('k1')?I:0});gP.forEach(L=>{L.intensity=ck('k2')?k*.9:0});gH.forEach(L=>{L.color.copy(col);L.intensity=ck('h1')?I:0});
  gR.forEach(L=>{L.color.copy(col);L.intensity=ck('r1')?k*2.4*d:0})}
-function sunApply(){const de=+q('season').value,hr=+q('hour').value,P=sunPos(de,hr);sun.position.copy(P.v).multiplyScalar(cityOn?250:30);const up=P.alt>0;if(cityOn){sun.intensity=up?Math.min(1.3,.4+P.alt/35):0;cityCalc(de,hr)}
- q('hourV').textContent=Math.floor(hr)+':'+(hr%1?'30':'00');const nm=['북','북동','동','남동','남','남서','서','북서'][Math.round(P.az/45)%8];
+function sunApply(){const de=+q('season').value,hr=+q('hour').value,P=sunPos(de,hr);sun.position.copy(P.v).multiplyScalar(cityOn?250:30);const up=P.alt>0;if(cityOn){sun.intensity=up?Math.min(1.05,.35+P.alt/40):0;cityCalc(de,hr)}
+ q('hourV').textContent=Math.floor(hr)+':'+String(Math.round(hr%1*60)).padStart(2,'0');const nm=['북','북동','동','남동','남','남서','서','북서'][Math.round(P.az/45)%8];
  const rel=((P.az-FRONT+540)%360)-180;q('sunT').textContent=up?`해: ${nm}쪽 ${Math.round(P.az)}° · 고도 ${Math.round(P.alt)}° — `+(Math.abs(rel)<75?'앞 발코니 창(남서향)으로 햇빛이 들어와요':'앞 창 쪽에서 비껴 있어 직사광은 거의 없어요'):'해가 진 시간(또는 아직 안 뜸)';
  if(sunMode&&night){sun.intensity=up?Math.min(1.25,.35+P.alt/40):0;sun.color.setHSL(.09,.9,up?Math.min(.93,.72+P.alt/120):.8);scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=up?.3+Math.min(.15,P.alt/250):.08})}}
 // 바닥 빛 웅덩이·발광은 밤(조명 켬) 걷기에서만
@@ -650,16 +651,60 @@ const cityM=[];
 const blk=(x,z,wd,dp,fl,rot)=>{const H2=fl*2.8,t=facT.clone(),e=facE.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(wd/6,fl/8);e.repeat.copy(t.repeat);const m=new THREE.MeshStandardMaterial({map:t,emissiveMap:e,emissive:0x000000,roughness:.9});cityM.push(m);const b=new THREE.Mesh(new THREE.BoxGeometry(wd,H2,dp),[m,m,new THREE.MeshStandardMaterial({color:0xb7b9bc}),m,m,m]);b.position.set(x,FLOOR_Z+H2/2,z);b.rotation.y=rot||0;b.castShadow=b.receiveShadow=true;CITY.add(b);return b};
 // 단지 배치: 네이버 위성지도(정북 위, 약 0.3 m/px)에서 읽은 근사값. 모형 +x = 145°(남동), +z = 231°(남서, 앞 발코니).
 // 우리 집 = 우리 동 북서쪽 끝 14층(+다락 = 15층 높이). 다른 동·옆 세대는 15층(옥상 높이가 우리 다락과 비슷)
-const CB=[];const cb=(n,x0,x1,z0,z1,fl)=>{const b=blk((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl);b.userData.n=n;CB.push(b);return b};
+const CB=[];
+// 아파트 동 모양(카카오맵 3D 참고): 세대 모듈마다 앞면 들쭉날쭉 · 깊은 동은 끝 세대가 ㄱ자로 넓음 · 뒤쪽 계단실 코어 · 옥상 계단실/옥탑
+const facA=cvs(256,256,(g,w,h)=>{g.fillStyle='#d3d5d1';g.fillRect(0,0,w,h);for(let r=0;r<8;r++){const y=r*32;g.fillStyle='#ecece8';g.fillRect(0,y,w,4);for(let c=0;c<4;c++){g.fillStyle=['#5d6973','#6a757e','#54606a'][(r*3+c)%3];g.fillRect(c*64+9,y+7,46,23);g.fillStyle='#aab1b5';g.fillRect(c*64+31,y+7,2,23);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(c*64+9,y+7,46,3)}}for(let c=0;c<4;c++){g.fillStyle='#f1f1ee';g.fillRect(c*64,0,8,h);g.fillStyle='#b9bcb8';g.fillRect(c*64+56,0,3,h)}});
+const facAE=cvs(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<4;c++)if(Math.random()<.35){g.fillStyle='#ffd9a0';g.fillRect(c*64+7,r*32+8,50,21)}});
+const APTS=[];const HIPG=new THREE.ConeGeometry(.7071,1,4);HIPG.rotateY(Math.PI/4);
+function apt(n,cx,cz,len,dep,fl,rot,o){o=o||{};const G=new THREE.Group();G.position.set(cx,0,cz);G.rotation.y=rot||0;CITY.add(G);
+ const roofC=o.brown?0x7a4a3e:0x8c9088,top=M(0xd3d4d0,{roughness:.8}),m=Math.max(2,Math.round(len/11)),w=len/m,deep=dep>22,sd=deep?14:dep;
+ const mod=(lx,lz,mw,md,f)=>{const H2=f*2.8,t=facA.clone(),e=facAE.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(mw/6,f/8);const te=t.clone();te.needsUpdate=true;te.repeat.set(md/6,f/8);e.repeat.copy(t.repeat);
+  const mf=new THREE.MeshStandardMaterial({map:t,emissiveMap:e,emissive:0x000000,roughness:.85}),ms=new THREE.MeshStandardMaterial({map:te,emissiveMap:e,emissive:0x000000,roughness:.85});cityM.push(mf,ms);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(mw,H2,md),[ms,ms,M(roofC,{roughness:.9}),ms,mf,mf]);b.position.set(lx,FLOOR_Z+H2/2,lz);b.castShadow=b.receiveShadow=true;b.userData.n=n;b.userData.g=1;G.add(b);CB.push(b);
+  const pp=new THREE.Mesh(new THREE.BoxGeometry(mw+.3,.9,md+.3),top);pp.position.set(lx,FLOOR_Z+H2+.1,lz);G.add(pp);return b};
+ for(let i=0;i<m;i++){const lx=-len/2+w*(i+.5),full=deep&&(i===m-1||(dep>32&&i===0));const rc=full?0:(i%2)*1.1,f0=dep/2-rc,b0=full?-dep/2:dep/2-sd,f=fl+(full&&o.tall?1:0);
+  mod(lx,(f0+b0)/2,w+.02,f0-b0,f);
+  // 옥상 계단실(모듈마다 1개, 좌우 번갈아) · 갈색 옥탑 지붕
+  const md=f0-b0,rt=FLOOR_Z+f*2.8,hip=new THREE.Mesh(HIPG,M(o.brown?0x6b3a30:0x4e5b56,{roughness:.85}));hip.scale.set(w*.62,2.4,md*.62);hip.position.set(lx,rt+1.4,(f0+b0)/2);hip.castShadow=true;G.add(hip);
+  const sb=new THREE.Mesh(new THREE.BoxGeometry(w*.62,.6,md*.62),M(0xc9cbc6,{roughness:.8}));sb.position.set(lx,rt+.3,(f0+b0)/2);G.add(sb);
+  if(i%2===0){const st=new THREE.Mesh(new THREE.BoxGeometry(3.4,4.8,3.6),M(0xdcddd8,{roughness:.8}));st.position.set(lx+w*.36,rt+2.4,b0+2.2);st.castShadow=true;G.add(st)}
+  if(!full&&i%2===1){const c=new THREE.Mesh(new THREE.BoxGeometry(4.2,fl*2.8+5.5,3),M(0xdadbd6,{roughness:.8}));c.position.set(lx-w/2,FLOOR_Z+(fl*2.8+5.5)/2,b0-1.4);c.castShadow=true;G.add(c);CB.push(c);c.userData.n=n}}
+ APTS.push({n,cx,cz,h:fl*2.8});return G}
+const cb=(n,x0,x1,z0,z1,fl)=>{if(fl>=10&&/동/.test(n))return apt(n,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl,0,{tall:true});const b=blk((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,fl);b.userData.n=n;CB.push(b);return b};
 blk(0,0,13.2,12.4,13);CITY.children[0].scale.y=(-FLOOR_Z-.4)/(-FLOOR_Z);CITY.children[0].position.y=FLOOR_Z+(-FLOOR_Z-.4)/2;CB.push(CITY.children[0]);CITY.children[0].userData.n='우리 동';
 cb('우리 동',6.6,46,-7,6,15);
 [['104동',-66,13,108,30,15],['103동',-1,71,40,36,15],['102동',-51,83,70,28,15],['101동',-122,75,50,45,15],['우리 동',63,14,36,30,15],
- ['이마트',-60,144,57,39,4],['상가',-119,143,36,33,4],['학원 건물',-15,-51,48,45,3],['상가',40,-72,39,30,3],['상가',81,-68,33,27,3],['302동(길 건너)',50,144,60,27,5],['301동(길 건너)',100,73,69,27,5]]
+ ['이마트',-60,144,57,39,4],['상가',-119,143,36,33,4],['학원 건물',-15,-51,48,45,3],['상가',40,-72,39,30,3],['상가',81,-68,33,27,3]]
  .forEach(([n,x,z,w,d,f])=>cb(n,x-w/2,x+w/2,z-d/2,z+d/2,f));
-setTimeout(()=>{const seen={};CB.forEach(b=>{const n=b.userData.n;if(seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
-const gnd=new THREE.Mesh(new THREE.PlaneGeometry(420,420),new THREE.MeshStandardMaterial({color:0x8d9488,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=FLOOR_Z-.05;gnd.receiveShadow=true;CITY.add(gnd);
+setTimeout(()=>{const seen={};APTS.forEach(a=>{if(a.n==='우리 동'||seen[a.n])return;seen[a.n]=1;lab(CITY,a.n,'15층',a.cx,-a.cz,FLOOR_Z+a.h+4,'dir')});CB.forEach(b=>{const n=b.userData.n;if(b.userData.g||seen[n]||n==='우리 동')return;seen[n]=1;const p=b.position,h=b.geometry.parameters.height;lab(CITY,n,h>30?'15층':'',p.x,-p.z,FLOOR_Z+h+2,'dir')})},0);
+// ---------- 주변 모습(카카오맵 3D 참고): 도로·학교·상가 초록 지붕·길 건너 단지·나무 ----------
+// 지도 좌표(동 E, 북 N, m; 원점 = 우리 집) → 모형 좌표(sunPos와 같은 축, +z = 남서 231°)
+const toM=(E,N)=>[.629*E-.777*N,-.777*E-.629*N],brgRot=b=>{const d=toM(Math.sin(b*Math.PI/180),Math.cos(b*Math.PI/180));return Math.atan2(-d[1],d[0])};
+const flat=(x0,x1,z0,z1,c,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(c,{roughness:1}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,FLOOR_Z+(y||.03),(z0+z1)/2);m.receiveShadow=true;CITY.add(m);return m};
+const ROADS=[];const road=(x0,x1,z0,z1)=>{ROADS.push([x0,x1,z0,z1]);flat(x0,x1,z0,z1,0x55585c,.05)};
+flat(-300,-170,-300,-118,0x55704a,.02);flat(-160,95,-12,108,0x6d7563,.02);flat(-160,140,-84,-30,0x7d7f7a,.02);
+road(-300,300,-112,-88);road(-160,140,-26,-16);road(-168,-150,-300,130);
+for(let x=-290;x<290;x+=12)flat(x,x+6,-100.4,-99.6,0xf2f2f2,.07);flat(-300,300,-112,-111.6,0xe8d24a,.07);
+{const[x,z]=toM(0,-96),m=new THREE.Mesh(new THREE.PlaneGeometry(480,14),M(0x55585c,{roughness:1}));m.rotation.set(-Math.PI/2,0,brgRot(90));m.position.set(x,FLOOR_Z+.05,z);m.receiveShadow=true;CITY.add(m)}
+// 학교(큰길 건너): 본관 · 체육관 · 운동장
+flat(20,140,-215,-128,0xcbb89a,.04);
+{const sb=blk(-25,-152,70,18,4);sb.userData.n='학교';CB.push(sb);sb.material[2]=M(0x4f8f5a,{roughness:.8});const gy=blk(-95,-150,46,38,4);gy.userData.n='학교 체육관';CB.push(gy);gy.material[2]=M(0xdfe3e6,{roughness:.6})}
+{const rc=[0x3f8f5a,0x2f6fb0,0x2b2d30,0x4f9a62,0x3a7fbf];let k=0;CB.forEach(b=>{if(b.userData.g||b===CITY.children[0]||/학교/.test(b.userData.n))return;b.material[2]=M(rc[k++%rc.length],{roughness:.8})})}
+// 길 건너 남쪽 단지(15층, 동서로 긴 동, 갈색 옥탑)
+[['301동(길 건너)',6,-124,62],['302동(길 건너)',-80,-128,58],['303동(길 건너)',85,-128,44],['304동(길 건너)',-155,-126,46],['305동(길 건너)',-60,-185,60],['306동(길 건너)',30,-185,56],['307동(길 건너)',110,-182,44]]
+ .forEach(([n,E,N,w])=>{const[x,z]=toM(E,N);apt(n,x,z,w,16,15,brgRot(90),{brown:true})});
+// 나무(가로수 + 단지 조경) — 건물·도로 위는 피함
+{CITY.updateMatrixWorld(true);const bx=CB.map(b=>new THREE.Box3().setFromObject(b).expandByScalar(2.5));
+ const onRoad=(x,z)=>{const N=-.777*x-.629*z;if(Math.abs(N+96)<9)return true;return ROADS.some(R=>x>R[0]-1&&x<R[1]+1&&z>R[2]-1&&z<R[3]+1)};
+ const pts=[];for(let x=-290;x<290;x+=9){pts.push([x,-84.5],[x,-115.5])}for(let x=-150;x<135;x+=8){pts.push([x,-12.5],[x,-29.5])}
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++)pts.push([-290+580*rnd(),-290+560*rnd()]);
+ const ok=pts.filter(([x,z])=>{const v=new THREE.Vector3(x,FLOOR_Z+2,z);return !bx.some(B=>B.containsPoint(v))&&!onRoad(x,z)&&!(x>15&&x<145&&z>-220&&z<-123)&&Math.hypot(x,z)>14});
+ const fol=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),M(0x4c7040,{roughness:1}),ok.length),tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.25,1,5),M(0x5d4a37),ok.length),o=new THREE.Object3D();
+ ok.forEach(([x,z],i)=>{const s=1.8+rnd()*1.6;o.position.set(x,FLOOR_Z+1.6+s*.9,z);o.scale.set(s,s*1.15,s);o.updateMatrix();fol.setMatrixAt(i,o.matrix);o.position.set(x,FLOOR_Z+1,z);o.scale.set(1,2,1);o.updateMatrix();tr.setMatrixAt(i,o.matrix)});
+ fol.castShadow=true;fol.receiveShadow=true;CITY.add(fol,tr)}
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(620,620),new THREE.MeshStandardMaterial({color:0x56634c,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.position.y=FLOOR_Z-.05;gnd.receiveShadow=true;CITY.add(gnd);
 const skyDay=new THREE.Color(0xcfdbe6),skyNight=new THREE.Color(0x141a26);
-function cityLook(){CITY.visible=night;ground.visible=!night;if(night){const sc=sunMode?skyDay:skyNight;scene.background=sc;scene.fog=new THREE.Fog(sc,40,190);cityM.forEach(m=>{m.emissive.set(sunMode?0x000000:0x8a6a3a);m.color.set(sunMode?0xffffff:0x1a1e26)});gnd.material.color.set(sunMode?0x8d9488:0x15181c)}else{scene.background=null;scene.fog=null}}
+function cityLook(){CITY.visible=night;ground.visible=!night;if(night){const sc=sunMode?skyDay:skyNight;scene.background=sc;scene.fog=new THREE.Fog(sc,40,190);cityM.forEach(m=>{m.emissive.set(sunMode?0x000000:0x8a6a3a);m.color.set(sunMode?0xffffff:0x1a1e26)});gnd.material.color.set(sunMode?0x56634c:0x15181c)}else{scene.background=null;scene.fog=null}}
 // ---------- 주변 단지 · 햇빛과 그림자 ----------
 const cRC=new THREE.Raycaster(),cPts=[[-3.5,1.4,6.45],[0,1.4,6.45],[3.5,1.4,6.45]].map(a=>new THREE.Vector3(...a));
 function shadeBy(P){if(P.alt<=0)return'해 없음';const rel=((P.az-FRONT+540)%360)-180;if(Math.abs(rel)>=88)return'앞 창 반대편';let hit=null,n=0;
@@ -667,11 +712,20 @@ function shadeBy(P){if(P.alt<=0)return'해 없음';const rel=((P.az-FRONT+540)%3
 function cityCalc(de,hr){const now=shadeBy(sunPos(de,hr));let sunH=0,blk={};for(let t=5;t<=20;t+=.25){const r=shadeBy(sunPos(de,t));if(r===null)sunH+=.25;else if(/그림자/.test(r))blk[r]=(blk[r]||0)+.25}
  const bl=Object.entries(blk).map(([k,v])=>`${k} ${v.toFixed(1)}시간`).join(', ');const el=q('cityT');el.hidden=false;
  el.innerHTML=`<b>지금 앞 창:</b> ${now===null?'☀ 햇빛 들어옴':now} · <b>이 계절 하루 앞 창 직사광</b> 약 ${sunH.toFixed(1)}시간`+(bl?` (가림: ${bl})`:' (주변 동에 가리는 시간 없음)')}
-function setCity(on){if(on&&night)setNight(false);cityOn=on;CITY.visible=on;ground.visible=!on;cityM.forEach(m=>{m.emissive.set(0);m.color.set(0xffffff)});gnd.material.color.set(0x8d9488);
- scene.background=on?skyDay:null;scene.fog=null;q('cityB').textContent=on?'주변 단지 끄기':'주변 단지 · 햇빛과 그림자';q('cityT').hidden=!on;
+// ---------- 계절별 앞 창 햇빛 비교 ----------
+function seasonTable(){CITY.updateMatrixWorld(true);const S=[['여름 (하지·6월)',23.44],['봄·가을 (춘추분)',0],['초겨울·늦겨울 (11월·2월)',-16],['겨울 (동지·12월)',-23.44]];
+ const f=t=>Math.floor(t)+':'+String(Math.round(t%1*60)).padStart(2,'0');
+ const rows=S.map(([n,de])=>{let lit=0,first=null,last=null,best=null,blk={};for(let t=4.5;t<=20;t+=.25){const P=sunPos(de,t),r=shadeBy(P);if(r===null){lit+=.25;if(first===null)first=t;last=t;const rel=Math.abs(((P.az-FRONT+540)%360)-180);if(!best||rel<best.rel)best={t,rel,alt:P.alt}}else if(/그림자/.test(r))blk[r]=(blk[r]||0)+.25}
+  const noon=sunPos(de,12).alt,dep=best?2.2/Math.tan(best.alt*Math.PI/180)*Math.cos(best.rel*Math.PI/180):0,bl=Object.entries(blk).map(([k,v])=>k.replace(' 그림자','')+' '+v.toFixed(1)+'h').join(', ');
+  return `<tr><td><b>${n}</b></td><td>${lit.toFixed(1)}시간<small>${first===null?'-':f(first)+' ~ '+f(last+.25)}</small></td><td>${Math.round(noon)}°</td><td>${best?(dep>8?'8 m 이상':'약 '+dep.toFixed(1)+' m')+'<small>'+f(best.t)+' 무렵</small>':'-'}</td><td>${bl||'없음'}</td></tr>`}).join('');
+ const el=q('seasonTbl');el.hidden=false;el.innerHTML=`<b>계절별 앞 발코니 창(남서향) 햇빛</b><table><tr><th>계절</th><th>직사광</th><th>정오 해 높이</th><th>거실 안 깊이</th><th>주변 동에 가림</th></tr>${rows}</table><small>15분 간격 계산 · 위도 37.3° · 태양시 기준(시계 시각은 약 30분 늦게: 태양시 12:00 ≈ 시계 12:30) · 거실 안 깊이 = 창 윗단 2.2 m 가정, 해가 가장 정면일 때 바닥에 닿는 거리 · 주변 동 위치·높이는 위성지도·카카오맵 근사</small>`}
+let sunTimer=null;q('sunPlay').addEventListener('click',()=>{const b=q('sunPlay'),h=q('hour');if(sunTimer){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}
+ h.value=5;b.textContent='■ 멈춤';sunTimer=setInterval(()=>{let v=+h.value+.25;if(v>20){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}h.value=v;sunApply()},350)});
+function setCity(on){if(on&&night)setNight(false);cityOn=on;CITY.visible=on;ground.visible=!on;HEMI.intensity=on?.42:.72;cityM.forEach(m=>{m.emissive.set(0);m.color.set(0xcfd0cc)});gnd.material.color.set(0x56634c);
+ scene.background=on?skyDay:null;scene.fog=null;q('cityB').textContent=on?'주변 단지 끄기':'주변 단지 · 햇빛과 그림자';q('cityT').hidden=!on;q('seasonTbl').hidden=!on;if(on)setTimeout(seasonTable,60);
  Object.assign(sun.shadow.camera,on?{left:-110,right:110,top:110,bottom:-110,near:1,far:600}:{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();
  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(on?4096:2048,on?4096:2048);sun.shadow.bias=on?-.0004:-.0006;
- controls.maxDistance=on?420:60;camera.far=on?1500:200;camera.updateProjectionMatrix();if(on){setMode('whole');ROOF.visible=true;PL.visible=true;q('roofT').setAttribute('aria-pressed',true);anim={t:new THREE.Vector3(-20,-8,10),p:new THREE.Vector3(70,85,150)};sunApply()}else{sun.position.set(-7,18,12);sun.intensity=.78;anim={t:new THREE.Vector3(0,2.6,0),p:new THREE.Vector3(14,16.6,17)}}
+ controls.maxDistance=on?420:60;camera.far=on?1500:200;camera.updateProjectionMatrix();if(on){setMode('whole');ROOF.visible=true;PL.visible=false;q('roofT').setAttribute('aria-pressed',true);anim={t:new THREE.Vector3(-10,-15,-10),p:new THREE.Vector3(105,125,215)};sunApply()}else{sun.position.set(-7,18,12);sun.intensity=.78;anim={t:new THREE.Vector3(0,2.6,0),p:new THREE.Vector3(14,16.6,17)}}
  simCalc()}
 // ---------- 이름표 ----------
 const labs=[],tmp=new THREE.Vector3();
@@ -706,7 +760,7 @@ function loop(){requestAnimationFrame(loop);
  if(anim){controls.target.lerp(anim.t,k*1.2);camera.position.lerp(anim.p,k*1.2);if(camera.position.distanceTo(anim.p)<.02&&controls.target.distanceTo(anim.t)<.01)anim=null}
  controls.update();renderer.render(scene,camera);
  const W2=stage.clientWidth/2,H2=stage.clientHeight/2;
- for(const l of labs){let vis=showLabs&&(o=>{for(;o;o=o.parent)if(!o.visible)return false;return true})(l.o.parent)&&!(l.o.parent===LOW&&ROOF.visible&&UP.visible&&UP.position.y<1);if(vis){l.o.getWorldPosition(tmp).project(camera);vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05}
+ for(const l of labs){let vis=showLabs&&!(cityOn&&l.o.parent!==CITY)&&(o=>{for(;o;o=o.parent)if(!o.visible)return false;return true})(l.o.parent)&&!(l.o.parent===LOW&&ROOF.visible&&UP.visible&&UP.position.y<1);if(vis){l.o.getWorldPosition(tmp).project(camera);vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05}
   l.d.style.display=vis?'':'none';if(vis)l.d.style.transform=`translate(${(tmp.x*W2+W2).toFixed(1)}px,${(-tmp.y*H2+H2).toFixed(1)}px) translate(-50%,-50%)`}}
 loop();
 }
