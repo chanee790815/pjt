@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .notes h3{margin:0 0 4px;font-size:16px}.notes p{margin:0;font-size:15px;color:var(--mute)}
 .sub{font-size:13px;color:var(--mute);margin:10px 0 0}
 @media(max-width:700px){.lightplan{grid-template-columns:1fr!important}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig1:nth-child(2){border-right:0}.fig1:nth-child(-n+2){border-bottom:1px solid var(--line)}.notes{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:380px}.hint{display:none}}
-#seasonTbl{font-size:12px;margin-top:6px}#seasonTbl table{border-collapse:collapse;width:100%}#seasonTbl th,#seasonTbl td{border-bottom:1px solid #e4ddd2;padding:3px 4px;text-align:left;vertical-align:top}#seasonTbl th{background:#f4efe7;font-weight:600}#seasonTbl small{display:block;color:#7a7268;margin-top:3px}
+#sunBox.sunTop{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e4ddd2}#seasonTbl{font-size:12px;margin-top:6px}#seasonTbl table{border-collapse:collapse;width:100%}#seasonTbl th,#seasonTbl td{border-bottom:1px solid #e4ddd2;padding:3px 4px;text-align:left;vertical-align:top}#seasonTbl th{background:#f4efe7;font-weight:600}#seasonTbl small{display:block;color:#7a7268;margin-top:3px}
 </style></head><body>
 <header class="band"><div class="wrap">
 <h1>우리집 복층 34평, 지금 모습</h1>
@@ -728,7 +728,8 @@ function seasonTable(){CITY.updateMatrixWorld(true);const S=[['여름 (하지·6
  const el=q('seasonTbl');el.hidden=false;el.innerHTML=`<b>계절별 앞 발코니 창(남서향) 햇빛</b><table><tr><th>계절</th><th>직사광</th><th>정오 해 높이</th><th>거실 안 깊이</th><th>주변 동에 가림</th></tr>${rows}</table><small>15분 간격 계산 · 위도 37.3° · 태양시 기준(시계 시각은 약 30분 늦게: 태양시 12:00 ≈ 시계 12:30) · 거실 안 깊이 = 창 윗단 2.2 m 가정, 해가 가장 정면일 때 바닥에 닿는 거리 · 주변 동 위치·높이는 위성지도·카카오맵 근사</small>`}
 let sunTimer=null;q('sunPlay').addEventListener('click',()=>{const b=q('sunPlay'),h=q('hour');if(sunTimer){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}
  h.value=5;b.textContent='■ 멈춤';sunTimer=setInterval(()=>{let v=+h.value+.25;if(v>20){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}h.value=v;sunApply()},350)});
-function setCity(on){if(on&&night)setNight(false);cityOn=on;CITY.visible=on;ground.visible=!on;HEMI.intensity=on?.42:.72;cityM.forEach(m=>{m.emissive.set(0);m.color.set(0xcfd0cc)});gnd.material.color.set(0x56634c);
+const sunHome=q('sunBox').parentNode,sunNext=q('sunBox').nextSibling;
+function setCity(on){if(on){q('sim').insertBefore(q('sunBox'),q('simBody'));q('sunBox').classList.add('sunTop')}else{sunHome.insertBefore(q('sunBox'),sunNext);q('sunBox').classList.remove('sunTop')}if(on&&night)setNight(false);cityOn=on;CITY.visible=on;ground.visible=!on;HEMI.intensity=on?.42:.72;cityM.forEach(m=>{m.emissive.set(0);m.color.set(0xcfd0cc)});gnd.material.color.set(0x56634c);
  scene.background=on?skyDay:null;scene.fog=null;q('cityTop').setAttribute('aria-pressed',on);q('planNote').hidden=on||!planOn;q('cityB').textContent=on?'주변 단지 끄기':'주변 단지 · 햇빛과 그림자';q('cityT').hidden=!on;q('seasonTbl').hidden=!on;if(on)setTimeout(seasonTable,60);
  Object.assign(sun.shadow.camera,on?{left:-110,right:110,top:110,bottom:-110,near:1,far:600}:{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();
  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(on?4096:2048,on?4096:2048);sun.shadow.bias=on?-.0004:-.0006;
