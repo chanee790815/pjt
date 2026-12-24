@@ -85,6 +85,7 @@ button:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 <span class="lbl">시점</span>
 <div class="seg" id="cam"><button data-v="aerial">조감</button><button data-v="front">남측 정면</button><button data-v="top">평면</button></div>
 <button class="tg" id="roofT" aria-pressed="false">지붕</button>
+<button class="tg" id="cityTop" type="button" aria-pressed="false" title="주변 단지 조감도 · 계절별 햇빛과 그림자">주변 단지</button>
 <button class="tg" id="ladT" aria-pressed="false" title="계획안 거실에 사다리(4단 A형)와 사람(키 1.7 m) 표시">사다리 작업</button>
 <button class="tg" id="labT" aria-pressed="true">이름표</button>
 <button class="tg" id="mirT" aria-pressed="true" title="사진과 맞춘 실제 세대 방향">사진 기준 방향</button>
@@ -636,7 +637,7 @@ q('rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b&
  q('movDel').addEventListener('click',()=>{if(!DP[curDine]||!confirm(curDine+'안 저장본을 지울까요?'))return;delete DP[curDine];try{localStorage.setItem('houseMovPlans',JSON.stringify(DP))}catch(e){}dineStat('저장본 지움')});
  setTimeout(()=>dineStat(),0)}
 function simShow(on){if(!on&&cityOn)setCity(false);simEl.hidden=!on;if(!on&&night)setNight(false);simCalc()}
-updPools();q('nightB').addEventListener('click',()=>setNight(!night));q('cityB').addEventListener('click',()=>setCity(!cityOn));q('dayB').addEventListener('click',()=>setNight(true,true));['season','hour'].forEach(i=>q(i).addEventListener('input',sunApply));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
+updPools();q('nightB').addEventListener('click',()=>setNight(!night));q('cityB').addEventListener('click',()=>setCity(!cityOn));q('cityTop').addEventListener('click',()=>{if(!cityOn&&!LIT.visible)document.querySelector('#plan button[data-v="plan"]').click();setCity(!cityOn)});q('dayB').addEventListener('click',()=>setNight(true,true));['season','hour'].forEach(i=>q(i).addEventListener('input',sunApply));q('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&night)look(b.dataset.v)});q('simFold').addEventListener('click',e=>{const f=simEl.dataset.folded!=='true';simEl.dataset.folded=f;e.target.textContent=f?'펴기':'접기';e.target.setAttribute('aria-expanded',!f)});['c1','c3','c4','c5','k1','k2','h1','r1','dim','ct'].forEach(i=>q(i).addEventListener('input',simCalc));simCalc();
 if(location.hash==='#plan')setPlan(true);
 
 model.traverse(o=>{if(o.isMesh&&o.material===glass)o.castShadow=false});
@@ -722,7 +723,7 @@ function seasonTable(){CITY.updateMatrixWorld(true);const S=[['여름 (하지·6
 let sunTimer=null;q('sunPlay').addEventListener('click',()=>{const b=q('sunPlay'),h=q('hour');if(sunTimer){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}
  h.value=5;b.textContent='■ 멈춤';sunTimer=setInterval(()=>{let v=+h.value+.25;if(v>20){clearInterval(sunTimer);sunTimer=null;b.textContent='▶ 하루 재생 (해 뜰 때 → 질 때)';return}h.value=v;sunApply()},350)});
 function setCity(on){if(on&&night)setNight(false);cityOn=on;CITY.visible=on;ground.visible=!on;HEMI.intensity=on?.42:.72;cityM.forEach(m=>{m.emissive.set(0);m.color.set(0xcfd0cc)});gnd.material.color.set(0x56634c);
- scene.background=on?skyDay:null;scene.fog=null;q('cityB').textContent=on?'주변 단지 끄기':'주변 단지 · 햇빛과 그림자';q('cityT').hidden=!on;q('seasonTbl').hidden=!on;if(on)setTimeout(seasonTable,60);
+ scene.background=on?skyDay:null;scene.fog=null;q('cityTop').setAttribute('aria-pressed',on);q('planNote').hidden=on||!planOn;q('cityB').textContent=on?'주변 단지 끄기':'주변 단지 · 햇빛과 그림자';q('cityT').hidden=!on;q('seasonTbl').hidden=!on;if(on)setTimeout(seasonTable,60);
  Object.assign(sun.shadow.camera,on?{left:-110,right:110,top:110,bottom:-110,near:1,far:600}:{left:-14,right:14,top:14,bottom:-14,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();
  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(on?4096:2048,on?4096:2048);sun.shadow.bias=on?-.0004:-.0006;
  controls.maxDistance=on?420:60;camera.far=on?1500:200;camera.updateProjectionMatrix();if(on){setMode('whole');ROOF.visible=true;PL.visible=false;q('roofT').setAttribute('aria-pressed',true);anim={t:new THREE.Vector3(-10,-15,-10),p:new THREE.Vector3(105,125,215)};sunApply()}else{sun.position.set(-7,18,12);sun.intensity=.78;anim={t:new THREE.Vector3(0,2.6,0),p:new THREE.Vector3(14,16.6,17)}}
